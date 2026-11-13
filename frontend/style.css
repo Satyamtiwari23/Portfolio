@@ -2217,3 +2217,21 @@ footer {
     animation: none;
   }
 }
+
+
+/* Skills section: subtitle + core CS sub-label */
+.skills-subtitle {
+  margin-top: -2.5rem;
+  margin-bottom: 2.5rem;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.skill-sublabel {
+  margin: 1.1rem 0 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
