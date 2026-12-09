@@ -13,7 +13,20 @@ const Review = require("./models/Review");
 
 const app = express();
 
-app.use(cors());
+// ===============================
+// CORS: only my own site (and local testing) may call this API
+// ===============================
+
+app.use(cors({
+    origin: [
+        "https://satyamtiwari23.github.io",
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://127.0.0.1:5501",
+        "http://localhost:5501"
+    ]
+}));
+
 app.use(express.json());
 
 
@@ -165,18 +178,53 @@ app.post("/api/reviews", async (req, res) => {
 
 
         // ===============================
+        // RATING / NAME / TEXT VALIDATION
+        // ===============================
+
+        const ratingNum = Number(rating);
+
+        if (
+            !Number.isInteger(ratingNum) ||
+            ratingNum < 1 ||
+            ratingNum > 5
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid rating"
+            });
+
+        }
+
+        const cleanName =
+            String(name ?? "").trim().slice(0, 80);
+
+        const cleanText =
+            String(reviewText ?? "").trim().slice(0, 1000);
+
+        if (!cleanName || !cleanText) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Name and review are required"
+            });
+
+        }
+
+
+        // ===============================
         // CREATE REVIEW
         // ===============================
 
         const review = new Review({
 
-            name,
-            email,
-            country,
-            service,
-            review: reviewText,
-            rating,
-            recommend,
+            name: cleanName,
+            email: String(email).trim().toLowerCase(),
+            country: String(country ?? "").slice(0, 60),
+            service: String(service ?? "").slice(0, 80),
+            review: cleanText,
+            rating: ratingNum,
+            recommend: String(recommend ?? "").slice(0, 20),
 
             // IMPORTANT:
             // New reviews are NOT automatically verified
@@ -246,6 +294,9 @@ app.get("/api/reviews", async (req, res) => {
             approved: true
 
         })
+        // IMPORTANT:
+        // Only the fields the website needs. The visitor's EMAIL stays private.
+        .select("name country service review rating verifiedClient createdAt")
         .sort({
             createdAt: -1
         });

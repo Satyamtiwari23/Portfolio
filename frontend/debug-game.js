@@ -315,9 +315,9 @@
       'dbg-icon-tr'),
 
     iconBug('project-icon-b', 'Projects', 1,
-      'The last project card has a 🐛 in the bottom-right corner of its picture.',
-      'The last of my creations hides a stowaway in the corner of its picture, low and to the right.',
-      () => { const c = document.querySelectorAll('#projects .project-card'); const l = c[c.length - 1]; return l && l.querySelector('.project-image'); }),
+      'The last project card shown before the "View all projects" button has a 🐛 in the bottom-right corner of its picture.',
+      'The last of my featured creations hides a stowaway in the corner of its picture, low and to the right.',
+      () => { const c = document.querySelectorAll('#projects .projects-grid:not(.pg-extra) .project-card'); const l = c[c.length - 1]; return l && l.querySelector('.project-image'); }),
 
     chipBug('skills-chip-a',
       'One skill chip in the Skills section has scrambled text (look for 0, 3, @, $ inside a word).',

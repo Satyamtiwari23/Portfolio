@@ -38,7 +38,7 @@
     projects: [
       {
         name: 'CyberShield Hub',
-        desc: 'Cybersecurity toolkit: phishing URL, QR and email detection plus an LLM-based assistant (in progress)',
+        desc: 'Cybersecurity toolkit: phishing URL, QR and email detection plus an LLM-based assistant',
         url: 'https://satyamtiwari23.github.io/CyberSheild_Hub/index.html'
       },
       {
@@ -55,12 +55,28 @@
         name: 'PortfolioPro',
         desc: 'This site: Node, Express and MongoDB behind the client reviews',
         url: 'https://satyamtiwari23.github.io/Portfolio/'
+      },
+      {
+        name: 'Trace_My_Self',
+        desc: 'Breach checker: scan an email or phone number for known leaks and get a risk score',
+        url: 'https://satyamtiwari23.github.io/Trace_My_Self/'
+      },
+      {
+        name: 'EPHEMERA',
+        desc: 'File sharing through a Cloudflare tunnel link',
+        url: 'https://satyamtiwari23.github.io/LocalShare/'
+      },
+      {
+        name: 'Student Management System',
+        desc: 'Java app to manage student records: add, update, delete and search',
+        url: ''
       }
     ],
 
     experience: [
-      ['Freelance', 'LaTeX / Overleaf developer: academic document and paper formatting'],
-      ['Freelance', 'Python tutor for beginners']
+      ['Freelance', 'Fiverr: Excel tasks and reports automated with Python'],
+      ['Freelance', 'Fiverr: workflow automation with n8n, APIs and AI integrations'],
+      ['Freelance', 'Fiverr: PDF conversion, OCR and LaTeX research-paper formatting']
     ]
   };
 
@@ -177,7 +193,7 @@
       DATA.projects.forEach(p => {
         lines.push(`${ok('▸')} ${key(p.name)}`);
         lines.push(`  ${esc(p.desc)}`);
-        lines.push(`  ${link(p.url)}`);
+        if (p.url) lines.push(`  ${link(p.url)}`);
         lines.push('');
       });
       lines.push(dim('More on GitHub: ') + link(DATA.github));

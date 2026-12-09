@@ -31,6 +31,7 @@
     { sel: '.term-window' },
     { sel: '.projects-grid > *' },
     { sel: '.skill-card' },
+    { sel: '.freelance-card' },
     { sel: '.review-form-card' },
     { sel: '.contact-info > p, .contact-item, .social-links' },
     { sel: '.contact-form' }
@@ -113,6 +114,7 @@
     terminal: 'about',
     projects: 'projects',
     skills: 'skills',
+    freelance: 'freelance',
     Reviews: 'Reviews',
     contact: 'contact'
   };

@@ -32,17 +32,28 @@
     // A skill chip normally matches a project tag with the same name.
     // List the ones that are written differently on your page.
     const ALIASES = {
-        html5: ['html5', 'html'],
-        css3: ['css3', 'css'],
-        restapis: ['restapi'],
+        html5: ['html'],
+        css3: ['css'],
+        nodejs: ['node'],
+        expressjs: ['express'],
+        restapis: ['restapi', 'rest'],
         responsivedesign: ['responsiveui'],
-        mongodb: ['mongodb', 'mongodbatlas'],
-        scikitlearn: ['scikitlearn'],
-        svm: ['customsvmmodel'],
+        mongodb: ['mongodbatlas', 'mongo'],
+        scikitlearn: ['sklearn'],
+        svm: ['customsvmmodel', 'customsvm'],
         nlp: ['spacynlp'],
         spacy: ['spacynlp'],
-        llmintegration: ['llmgroq']
+        llmintegration: ['llm', 'llmgroq', 'llm+groq', 'groq', 'llmapi', 'llmapis'],
+        gitgithub: ['git', 'github'],
+        oopconcepts: ['oop']
     };
+
+    // Project tags you never want to show up in the Skills section (normalized or plain text).
+    const IGNORE_TAGS = [];
+
+    // false = skills section shows only the chips written in index.html (no automatic "Also used in projects" card).
+    // true  = project tags that match no chip get their own chip automatically.
+    const AUTO_ADD_MISSING = false;
 
     // Skills a project really uses but does not list as a tag.
     // Format: normalized skill name -> project names. Delete a line to remove a claim.
@@ -84,7 +95,7 @@
 
     function matchesFor(skill) {
         const key = norm(skill);
-        const wanted = ALIASES[key] || [key];
+        const wanted = [key].concat((ALIASES[key] || []).map(norm));
         const manual = (MANUAL[key] || []).map(norm);
         const out = [];
 
@@ -134,6 +145,7 @@
 
     function jump(p) {
         close();
+        if (window.ProjectsMore) window.ProjectsMore.reveal(p.card); // open "View all projects" first if the card is hidden
         p.card.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
         p.card.classList.add('sp-flash');
         setTimeout(() => p.card.classList.remove('sp-flash'), 1900);
@@ -257,6 +269,55 @@
     /* ---------------------------------------------------------
        WIRE UP THE CHIPS
     --------------------------------------------------------- */
+    /* ---------------------------------------------------------
+       AUTO-ADD: a project tag that matches no skill chip gets its own
+       chip in an "Also used in projects" card. To move it into a proper
+       category, just add that chip to the right card in index.html.
+    --------------------------------------------------------- */
+    (function addMissing() {
+        if (!AUTO_ADD_MISSING) return;
+        const grid = skillsRoot.querySelector('.skills-grid');
+        if (!grid) return;
+
+        const known = new Set();
+        skillsRoot.querySelectorAll('.skill-tag').forEach(chip => {
+            const key = norm((chip.dataset.orig || chip.textContent).trim());
+            known.add(key);
+            (ALIASES[key] || []).forEach(a => known.add(norm(a)));
+        });
+
+        const ignore = IGNORE_TAGS.map(norm);
+        const missing = [];
+        projects.forEach(p => p.tags.forEach(t => {
+            const k = norm(t);
+            if (!k || known.has(k) || ignore.includes(k) || missing.some(m => norm(m) === k)) return;
+            missing.push(t);
+        }));
+        if (!missing.length) return;
+
+        const card = document.createElement('div');
+        card.className = 'skill-card tilt-element sk-auto'; // sk-auto: full-width card (see style.css)
+        card.dataset.intensity = '3';
+
+        const h = document.createElement('h3');
+        h.className = 'skill-category';
+        h.textContent = 'Also used in projects';
+
+        const list = document.createElement('div');
+        list.className = 'skill-list';
+        missing.forEach(t => {
+            const chip = document.createElement('span');
+            chip.className = 'skill-tag';
+            chip.textContent = t;
+            list.appendChild(chip);
+        });
+
+        card.appendChild(h);
+        card.appendChild(list);
+        grid.appendChild(card);
+        if (typeof initTilt === 'function') initTilt(); // script.js: gives the new card the 3D tilt
+    })();
+
     skillsRoot.querySelectorAll('.skill-tag').forEach(chip => {
         const name = (chip.dataset.orig || chip.textContent).trim();
         const matches = matchesFor(name);

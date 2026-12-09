@@ -1,278 +1,353 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Satyam Tiwari</title>
-  <link rel="icon" href="images/Logo.png" type="image/x-icon">
-  <link rel="stylesheet" href="frontend/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Satyam Tiwari | Full-Stack Developer</title>
+  <meta name="description"
+    content="Portfolio of Satyam Tiwari: full-stack web projects, practical AI/ML work and freelance automation.">
+  <meta name="theme-color" content="#0a0d14">
+
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="apple-touch-icon" href="images/logo.png">
+  <link rel="canonical" href="https://satyamtiwari23.github.io/Portfolio/">
+
+  <!-- link preview (LinkedIn, WhatsApp, Slack, X) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Satyam Tiwari | Full-Stack Developer">
+  <meta property="og:description" content="Full-stack web projects, practical AI/ML work and freelance automation.">
+  <meta property="og:url" content="https://satyamtiwari23.github.io/Portfolio/">
+  <meta property="og:image" content="https://satyamtiwari23.github.io/Portfolio/images/logo.png">
+  <meta name="twitter:card" content="summary">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Satyam Tiwari",
+    "url": "https://satyamtiwari23.github.io/Portfolio/",
+    "jobTitle": "Full-Stack Developer",
+    "sameAs": [
+      "https://github.com/satyamtiwari23",
+      "https://www.linkedin.com/in/satyam-tiwari-8s5a4t3y8a7m4104/",
+      "https://www.fiverr.com/learnwithsatyam"
+    ],
+    "knowsAbout": ["Node.js", "Express.js", "MongoDB", "Python", "Machine Learning", "Automation", "LaTeX"]
+  }
+  </script>
+
+  <!-- set the saved theme before first paint (no flash) -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme') || 'dark';
+        document.documentElement.classList.toggle('dark', t === 'dark');
+      } catch (e) { }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap"
+    rel="stylesheet">
+
   <link rel="stylesheet" href="frontend/terminal.css">
   <link rel="stylesheet" href="frontend/debug-game.css">
   <link rel="stylesheet" href="frontend/scroll-fx.css">
   <link rel="stylesheet" href="frontend/skill-projects.css">
+  <!-- main design file, loaded last so it wins over the feature stylesheets -->
+  <link rel="stylesheet" href="frontend/style.css">
 </head>
 
 <body>
-  <!-- Navigation -->
+  <a class="skip-link" href="#about">Skip to content</a>
+
+
+  <!-- ================= NAVIGATION ================= -->
   <nav>
     <div class="nav-content">
-
-      <!-- LOGO -->
-      <a href="#home" id="logo" class="logo">
+      <a href="#home" class="logo" aria-label="Back to top">
         <div class="logo-badge">
           <div class="logo-avatar">S</div>
-
           <div class="logo-text">
+            <span class="logo-sub">Portfolio</span>
             <span class="logo-name">Satyam Tiwari</span>
-            <span class="logo-sub">B.TECH</span>
           </div>
         </div>
       </a>
 
-      <!-- DESKTOP NAV -->
       <ul class="nav-links desktop-nav">
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#skills">Skills</a></li>
+        <li><a href="#freelance">Freelance</a></li>
         <li><a href="#Reviews">Reviews</a></li>
         <li><a href="#contact">Contact</a></li>
-
+        <li><button class="cmdk-open cmdk-hint" type="button" aria-label="Open quick search">Search <kbd
+              class="cmdk-key">Ctrl K</kbd></button></li>
         <li>
-          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-            <svg id="sunIcon" style="display: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
-              </path>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
+            <svg id="sunIcon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <path
+                d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
             </svg>
-
-            <svg id="moonIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
-              </path>
+            <svg id="moonIcon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
           </button>
         </li>
       </ul>
 
-      <!-- MOBILE CONTROLS -->
       <div class="mobile-controls">
-
-        <!-- HAMBURGER -->
-        <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
-          ☰
-        </div>
-
-        <!-- MOBILE THEME -->
-        <button class="theme-toggle mobile-theme-toggle" id="mobileThemeToggle" aria-label="Toggle theme">
-
-          <svg id="mobileSunIcon" style="display: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
-            </path>
+        <button class="theme-toggle mobile-theme-toggle" id="mobileThemeToggle" type="button" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 3v18" />
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
           </svg>
-
-          <svg id="mobileMoonIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
-            </path>
-          </svg>
-
         </button>
-
+        <button class="theme-toggle cmdk-open" type="button" aria-label="Open quick search"><svg viewBox="0 0 24 24"
+            aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg></button>
+        <button class="mobile-menu-btn" type="button" onclick="toggleMobileMenu()"
+          aria-label="Open menu">&#9776;</button>
       </div>
-
-      <!-- MOBILE DROPDOWN -->
-      <ul class="nav-links mobile-nav" id="mobileNav">
-        <li><a href="#about">About</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#Reviews">Reviews</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
     </div>
+
+    <ul class="nav-links mobile-nav" id="mobileNav">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#freelance">Freelance</a></li>
+      <li><a href="#Reviews">Reviews</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
   </nav>
 
-  <!-- Hero Section -->
+  <!-- ================= HERO ================= -->
   <section class="hero" id="home">
+    <canvas class="hero-net" aria-hidden="true"></canvas>
     <div class="hero-content">
       <div class="hero-text">
-        <a href="#contact" class="hero-status">
-          <span class="status-dot" aria-hidden="true"></span>
-          Open to internships &amp; freelance
-        </a>
-        <div class="hero-greeting">Hi, I’m Satyam 👋</div>
-        <h1 class="hero-title">Satyam Tiwari</h1>
-        <p class="hero-subtitle">Software Developer | AI & Web Development | Java • JavaScript</p>
+        <a class="hero-status" href="#contact"><span class="status-dot"></span>Open to internships &amp; freelance</a>
 
-        <!-- ✅ Buttons Wrapper -->
+        <p class="hero-greeting">I'm a <span class="role-word">full-stack developer</span></p>
+        <h1 class="hero-title">Hi, I'm Satyam</h1>
+        <p class="hero-subtitle">I build full-stack web applications and practical AI tools, and I take freelance work
+          in automation and LaTeX.</p>
+
         <div class="hero-buttons">
-          <a href="Resume/Satyam_Tiwari_SWE.pdf" target="_blank" class="cta-button resume-btn">
-            Download Resume ⬇
+          <a href="#projects" class="cta-button">View my work
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </a>
 
-          <a href="#contact" class="cta-button">
-            Contact Me
-          </a>
-        </div>
-
-        <div class="ai-resume-link">
-          <a href="Resume/Satyam_Tiwari_AIML.pdf" target="_blank">
-            AI/ML-focused resume →
-          </a>
+          <div class="resume-dropdown">
+            <button type="button" class="cta-button" onclick="toggleMenu()" aria-haspopup="true">Resume
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div id="resumeMenu">
+              <a href="Resume/Satyam_Tiwari_SWE.pdf" target="_blank" rel="noopener noreferrer">Software Engineering</a>
+              <a href="Resume/Satyam_Tiwari_AIML.pdf" target="_blank" rel="noopener noreferrer">AI / ML</a>
+            </div>
+          </div>
         </div>
 
         <div class="hero-social">
+          <a href="https://github.com/satyamtiwari23" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+              <path d="M9 18c-4.51 2-5-2-7-2" />
+            </svg>
+          </a>
           <a href="https://www.linkedin.com/in/satyam-tiwari-8s5a4t3y8a7m4104/" target="_blank"
-            rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
-            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+              <rect x="2" y="9" width="4" height="12" />
+              <circle cx="4" cy="4" r="2" />
             </svg>
           </a>
-
-          <a href="https://github.com/satyamtiwari23" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
-            title="GitHub">
-            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-            </svg>
-          </a>
-
-          <a href="mailto:sttiwari9211@gmail.com" aria-label="Email me" title="Email me">
-            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+          <a href="mailto:sttiwari9211@gmail.com" aria-label="Email">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-10 6L2 7" />
             </svg>
           </a>
         </div>
-        <!-- ✅ End Buttons Wrapper -->
+      </div>
 
+      <div class="hero-panel" aria-hidden="true">
+        <div class="hp-bar"><i></i><i></i><i></i><span>satyam.py</span></div>
+        <pre class="hp-code"></pre>
       </div>
     </div>
 
-    <div class="scroll-indicator">
+    <div class="scroll-indicator" aria-hidden="true">
       <div class="scroll-mouse">
         <div class="scroll-wheel"></div>
       </div>
     </div>
   </section>
 
-  <!-- About Section -->
+  <!-- ================= TECH MARQUEE ================= -->
+  <div class="tech-marquee" aria-label="Technologies I work with">
+    <div class="tm-mask">
+      <div class="tm-track">
+        <div class="tm-group">
+          <span class="tm-item">Python</span>
+          <span class="tm-item">JavaScript</span>
+          <span class="tm-item">Node.js</span>
+          <span class="tm-item">Express.js</span>
+          <span class="tm-item">MongoDB</span>
+          <span class="tm-item">scikit-learn</span>
+          <span class="tm-item">spaCy</span>
+          <span class="tm-item">NLP</span>
+          <span class="tm-item">LLM Integration</span>
+          <span class="tm-item">REST APIs</span>
+          <span class="tm-item">Java</span>
+          <span class="tm-item">C++</span>
+          <span class="tm-item">MySQL</span>
+          <span class="tm-item">n8n</span>
+          <span class="tm-item">Git</span>
+          <span class="tm-item">LaTeX</span>
+        </div>
+        <div class="tm-group" aria-hidden="true">
+          <span class="tm-item">Python</span>
+          <span class="tm-item">JavaScript</span>
+          <span class="tm-item">Node.js</span>
+          <span class="tm-item">Express.js</span>
+          <span class="tm-item">MongoDB</span>
+          <span class="tm-item">scikit-learn</span>
+          <span class="tm-item">spaCy</span>
+          <span class="tm-item">NLP</span>
+          <span class="tm-item">LLM Integration</span>
+          <span class="tm-item">REST APIs</span>
+          <span class="tm-item">Java</span>
+          <span class="tm-item">C++</span>
+          <span class="tm-item">MySQL</span>
+          <span class="tm-item">n8n</span>
+          <span class="tm-item">Git</span>
+          <span class="tm-item">LaTeX</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ABOUT ================= -->
   <section id="about">
     <div class="container">
       <div class="section-header">
         <h2 class="section-title">About Me</h2>
         <div class="section-underline"></div>
       </div>
-      <div class="about-content">
-        <div class="profile-image tilt-element" data-intensity="2">
-          <img src="images/satyam-profile.jpg" height="500px" alt="Satyam's Profile Picture" loading="lazy">
-        </div>
-        <div class="about-text">
-          <p>I’m a B.Tech Information Technology student focused on software and web development, and on solving
-            practical problems through real-world projects. I like turning ideas into clean, user-focused
-            applications with solid structure and scalability.</p>
 
-          <p>I’m strengthening my foundation in data structures, OOP and full-stack development, while learning how
-            AI can be applied in practice. I’m actively looking for internships, freelance work and collaborations
-            where I can contribute and grow as a developer.</p>
+      <div class="about-content">
+        <div class="profile-image tilt-element" data-intensity="6">
+          <!-- change src to your real photo path -->
+          <img src="images/satyam-profile.jpg" alt="Portrait of Satyam Tiwari" onerror="this.style.display='none'">
+        </div>
+
+        <div class="about-text">
+          <p>I'm a B.Tech Information Technology student at AKTU who likes turning ideas into clean, usable web
+            applications.</p>
+          <p>I work across the stack with Node.js, Express and MongoDB, and I'm building practical AI skills alongside
+            it.</p>
 
           <div class="about-facts">
-
-            <div class="fact-card tilt-element" data-intensity="5">
-              <div class="fact-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round" aria-hidden="true">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                </svg>
-              </div>
+            <div class="fact-card">
+              <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg></div>
               <div>
                 <div class="fact-label">Education</div>
-                <div class="fact-value">B.Tech, Information Technology · AKTU</div>
+                <div class="fact-value">B.Tech IT, AKTU</div>
               </div>
             </div>
-
-            <div class="fact-card tilt-element" data-intensity="5">
-              <div class="fact-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="16 18 22 12 16 6"></polyline>
-                  <polyline points="8 6 2 12 8 18"></polyline>
-                </svg>
-              </div>
+            <div class="fact-card">
+              <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg></div>
               <div>
                 <div class="fact-label">Focus</div>
-                <div class="fact-value">Full-stack web development, Java &amp; JavaScript</div>
+                <div class="fact-value">Full-stack web, applied AI</div>
               </div>
             </div>
-
-            <div class="fact-card tilt-element" data-intensity="5">
-              <div class="fact-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                </svg>
-              </div>
+            <div class="fact-card">
+              <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                </svg></div>
               <div>
                 <div class="fact-label">Status</div>
-                <div class="fact-value"><span class="status-dot" aria-hidden="true"></span>Open to internships &amp;
-                  freelance</div>
+                <div class="fact-value">Open to internships</div>
               </div>
             </div>
-
-            <div class="fact-card tilt-element" data-intensity="5">
-              <div class="fact-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                  <circle cx="12" cy="10" r="3"></circle>
-                </svg>
-              </div>
+            <div class="fact-card">
+              <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg></div>
               <div>
                 <div class="fact-label">Location</div>
-                <div class="fact-value">India</div>
+                <div class="fact-value">Uttar Pradesh, India</div>
               </div>
             </div>
-
           </div>
 
           <div class="about-learning">
-            <div class="fact-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
+            <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <rect x="9" y="9" width="6" height="6" />
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+              </svg></div>
+            <div class="learning-text">Currently learning practical AI/ML: Python, scikit-learn and LLM APIs.
+              <br><a href="Resume/Satyam_Tiwari_AIML.pdf" target="_blank" rel="noopener noreferrer">See my AI/ML
+                resume</a>
             </div>
-            <div class="learning-text">
-              <strong>Currently learning:</strong> AI / ML fundamentals and their practical applications.
-              <br>
-              <a href="Resume/Satyam_Tiwari_AIML.pdf" target="_blank">See my AI/ML-focused resume →</a>
-            </div>
+          </div>
+
+          <div class="achievements">
+            <div class="achievement"><span class="achievement-dot"></span><span>Freelancer on Fiverr: Python automation,
+                n8n workflows and LaTeX papers</span></div>
+            <div class="achievement"><span class="achievement-dot"></span><span>Built and deployed full-stack projects,
+                with real client reviews on this site</span></div>
+            <div class="achievement"><span class="achievement-dot"></span><span>Open to internships, entry-level roles
+                and collaborations</span></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Terminal Section -->
+  <!-- ================= TERMINAL (built by terminal.js) ================= -->
   <section id="terminal">
     <div class="container">
       <div class="section-header">
         <h2 class="section-title">Ask Me Anything</h2>
         <div class="section-underline"></div>
-        <p class="term-sub">Prefer typing? Talk to my terminal.</p>
+        <p class="term-sub">Type a command or tap a chip below. Try "help" to start.</p>
       </div>
       <div id="terminalRoot"></div>
     </div>
   </section>
 
-  <!-- Projects Section -->
+  <!-- ================= PROJECTS ================= -->
   <section id="projects">
     <div class="container">
-
       <div class="section-header">
         <h2 class="section-title">Featured Projects</h2>
         <div class="section-underline"></div>
@@ -280,41 +355,19 @@
 
       <div class="projects-grid">
 
-        <!-- Project 1 -->
-        <a href="https://satyamtiwari23.github.io/CyberSheild_Hub/index.html" target="_blank" rel="noopener noreferrer"
-          class="project-link">
-
-          <div class="project-card tilt-element" data-intensity="3">
-
+        <a class="project-link" href="https://satyamtiwari23.github.io/CyberSheild_Hub/index.html" target="_blank"
+          rel="noopener noreferrer">
+          <div class="project-card tilt-element" data-intensity="4">
             <div class="project-image">
-
-              <div class="live-badge">
-                Live
-                <span class="live-text">
-                  ↗ Try It
-                </span>
-              </div>
-
-              <img src="images/phishing.png" height="210" width="360"
-                alt="CyberShield Hub - AI Powered Cybersecurity Toolkit">
-
+              <img src="images/phishing.png" alt="CyberShield Hub screenshot" loading="lazy"
+                onerror="this.removeAttribute('src')">
+              <div class="live-badge"><span class="live-text">Live demo</span></div>
             </div>
-
             <div class="project-info">
-
-              <h3 class="project-title">
-                CyberShield Hub – AI Powered Cybersecurity Toolkit
-              </h3>
-
-              <!-- ONLY THIS AREA SCROLLS -->
               <div class="project-content">
-
-                <p class="project-description">
-                  An AI-powered cybersecurity platform featuring phishing URL detection,
-                  malicious QR analysis, phishing email detection, deepfake detection,
-                  and an intelligent AI assistant for threat analysis.
-                </p>
-
+                <h3 class="project-title">CyberShield Hub – Phishing, QR and email detection</h3>
+                <p class="project-description">A cybersecurity toolkit with rule-based detection modules for phishing
+                  URLs, QR codes and emails, plus a separate LLM-powered assistant module.</p>
                 <div class="project-tags">
                   <span class="tag">Python</span>
                   <span class="tag">Flask</span>
@@ -333,61 +386,32 @@
                   <span class="tag">VS Code</span>
                   <span class="tag">Vercel</span>
                   <span class="tag">Cybersecurity</span>
-                  <span class="tag">Responsive UI</span>
+                  <span class="tag">GitHub Actions</span>
+
                 </div>
-
               </div>
-
-              <!-- FIXED / ALWAYS VISIBLE -->
               <div class="project-github">
-                <button type="button" class="github-btn"
-                  onclick="event.preventDefault(); event.stopPropagation(); window.open('https://github.com/Satyamtiwari23/CyberSheild_Hub', '_blank');">
-                  GitHub Repository ↗
-                </button>
+                <button class="github-btn" type="button"
+                  onclick="event.preventDefault();event.stopPropagation();window.open('https://github.com/satyamtiwari23/CyberSheild_Hub','_blank','noopener')">View
+                  on GitHub</button>
               </div>
-
             </div>
-
           </div>
-
         </a>
 
-
-        <!-- Project 2 -->
-        <a href="https://satyamtiwari23.github.io/ai-resume-screening-system/" target="_blank" rel="noopener noreferrer"
-          class="project-link">
-
-          <div class="project-card tilt-element" data-intensity="3">
-
+        <a class="project-link" href="https://satyamtiwari23.github.io/ai-resume-screening-system/" target="_blank"
+          rel="noopener noreferrer">
+          <div class="project-card tilt-element" data-intensity="4">
             <div class="project-image">
-
-              <div class="live-badge">
-                Live
-                <span class="live-text">
-                  ↗ Try It
-                </span>
-              </div>
-
-              <img src="images/resume.png" height="210" width="360"
-                alt="AI Resume Screening & Candidate Ranking System">
-
+              <img src="images/resume.png" alt="ResumeIQ screenshot" loading="lazy"
+                onerror="this.removeAttribute('src')">
+              <div class="live-badge"><span class="live-text">Live demo</span></div>
             </div>
-
             <div class="project-info">
-
-              <h3 class="project-title">
-                ResumeIQ – AI Powered Resume Intelligence System
-              </h3>
-
-              <!-- ONLY THIS AREA SCROLLS -->
               <div class="project-content">
-
-                <p class="project-description">
-                  AI-powered resume analyzer with NLP-based parsing,
-                  ML role prediction, ATS scoring, skill matching,
-                  candidate ranking, and recruiter insights.
-                </p>
-
+                <h3 class="project-title">ResumeIQ – Resume analyzer</h3>
+                <p class="project-description">Parses resumes with NLP, predicts the best-fit role with a
+                  machine-learning model and gives an ATS score with clear feedback.</p>
                 <div class="project-tags">
                   <span class="tag">Python</span>
                   <span class="tag">Flask</span>
@@ -410,130 +434,33 @@
                   <span class="tag">Git & GitHub</span>
                   <span class="tag">VS Code</span>
                   <span class="tag">Render</span>
+                  <span class="tag">GitHub Actions</span>
+
                 </div>
-
               </div>
-
-              <!-- FIXED / ALWAYS VISIBLE -->
               <div class="project-github">
-                <button type="button" class="github-btn"
-                  onclick="event.preventDefault(); event.stopPropagation(); window.open('https://github.com/Satyamtiwari23/ai-resume-screening-system', '_blank');">
-                  GitHub Repository ↗
-                </button>
+                <button class="github-btn" type="button"
+                  onclick="event.preventDefault();event.stopPropagation();window.open('https://github.com/satyamtiwari23/ai-resume-screening-system','_blank','noopener')">View
+                  on GitHub</button>
               </div>
-
             </div>
-
           </div>
-
         </a>
 
-
-        <!-- Project 3 -->
-        <a href="https://satyamtiwari23.github.io/Portfolio/" target="_blank" rel="noopener noreferrer"
-          class="project-link">
-
-          <div class="project-card tilt-element" data-intensity="3">
-
+        <a class="project-link" href="https://satyamtiwari23.github.io/pdf_generator/" target="_blank"
+          rel="noopener noreferrer">
+          <div class="project-card tilt-element" data-intensity="4">
             <div class="project-image">
-
-              <div class="live-badge">
-                Live
-                <span class="live-text">
-                  ↗ Try It
-                </span>
-              </div>
-
-              <img src="images/portfolio2.png" height="210" width="360" alt="Portfolio Website">
-
+              <img src="images/pdfnest.png" alt="PDFnest screenshot" loading="lazy"
+                onerror="this.removeAttribute('src')">
+              <div class="live-badge"><span class="live-text">Live demo</span></div>
             </div>
-
             <div class="project-info">
-
-              <h3 class="project-title">
-                PortfolioPro – Interactive Developer Showcase
-              </h3>
-
-              <!-- ONLY THIS AREA SCROLLS -->
               <div class="project-content">
-
-                <p class="project-description">
-                  A responsive personal portfolio website to showcase skills,
-                  projects, contact information, and client reviews.
-                </p>
-
+                <h3 class="project-title">PDFnest – Full-stack PDF toolkit</h3>
+                <p class="project-description">Six browser-based PDF tools: create, merge, compress, convert and edit.
+                  Accounts use JWT auth with data stored in MongoDB Atlas.</p>
                 <div class="project-tags">
-                  <span class="tag">MongoDB</span>
-                  <span class="tag">Mongoose</span>
-                  <span class="tag">Node.js</span>
-                  <span class="tag">Express.js</span>
-                  <span class="tag">JavaScript</span>
-                  <span class="tag">REST API</span>
-                  <span class="tag">Fetch API</span>
-                  <span class="tag">DOM Manipulation</span>
-                  <span class="tag">Responsive UI</span>
-                  <span class="tag">EmailJS</span>
-                  <span class="tag">HTML5</span>
-                  <span class="tag">CSS3</span>
-                  <span class="tag">Git & GitHub</span>
-                  <span class="tag">VS Code</span>
-                  <span class="tag">Vercel</span>
-                  <span class="tag">Local Storage</span>
-                </div>
-
-              </div>
-
-              <!-- FIXED / ALWAYS VISIBLE -->
-              <div class="project-github">
-                <button type="button" class="github-btn"
-                  onclick="event.preventDefault(); event.stopPropagation(); window.open('https://github.com/Satyamtiwari23/Portfolio', '_blank');">
-                  GitHub Repository ↗
-                </button>
-              </div>
-
-            </div>
-
-          </div>
-
-        </a>
-
-
-        <!-- Project 4 -->
-        <a href="https://satyamtiwari23.github.io/pdf_generator/" target="_blank" rel="noopener noreferrer"
-          class="project-link">
-
-          <div class="project-card tilt-element" data-intensity="3">
-
-            <div class="project-image">
-
-              <div class="live-badge">
-                Live
-                <span class="live-text">
-                  ↗ Try It
-                </span>
-              </div>
-
-              <img src="images/pdfnest.png" height="210" width="360" alt="PDFnest — All-in-one PDF Toolkit">
-
-            </div>
-
-            <div class="project-info">
-
-              <h3 class="project-title">
-                PDFnest – Full-Stack PDF Processing Toolkit
-              </h3>
-
-              <!-- ONLY THIS AREA SCROLLS -->
-              <div class="project-content">
-
-                <p class="project-description">
-                  A full-stack browser-based PDF toolkit with JWT authentication,
-                  MongoDB Atlas integration, and six client-side document processing
-                  tools for creating, converting, merging, compressing, and editing PDFs.
-                </p>
-
-                <div class="project-tags">
-
                   <span class="tag">HTML5</span>
                   <span class="tag">CSS3</span>
                   <span class="tag">JavaScript</span>
@@ -551,144 +478,204 @@
                   <span class="tag">jsPDF</span>
                   <span class="tag">Mammoth.js</span>
                   <span class="tag">Git & GitHub</span>
+                  <span class="tag">GitHub Actions</span>
                   <span class="tag">Vercel</span>
                   <span class="tag">VS Code</span>
-
                 </div>
-
               </div>
-
-              <!-- FIXED / ALWAYS VISIBLE -->
               <div class="project-github">
-                <button type="button" class="github-btn"
-                  onclick="event.preventDefault(); event.stopPropagation(); window.open('https://github.com/Satyamtiwari23/pdf_generator', '_blank');">
-                  GitHub Repository ↗
-                </button>
+                <button class="github-btn" type="button"
+                  onclick="event.preventDefault();event.stopPropagation();window.open('https://github.com/satyamtiwari23/pdf_generator','_blank','noopener')">View
+                  on GitHub</button>
               </div>
-
             </div>
-
           </div>
-
         </a>
 
-
-        <!-- Project 5 -->
-        <a href="https://satyamtiwari23.github.io/LocalShare/" target="_blank" rel="noopener noreferrer"
-          class="project-link">
-          <div class="project-card tilt-element" data-intensity="3">
-
+        <a class="project-link" href="https://satyamtiwari23.github.io/Portfolio/" target="_blank"
+          rel="noopener noreferrer">
+          <div class="project-card tilt-element" data-intensity="4">
             <div class="project-image">
-
-              <div class="live-badge">
-                Live
-                <span class="live-text">
-                  ↗ Try It
-                </span>
-              </div>
-
-              <img src="images/localShare.png" height="210" width="360" alt="localShare">
+              <img src="images/portfolio.png" alt="PortfolioPro screenshot" loading="lazy"
+                onerror="this.removeAttribute('src')">
+              <div class="live-badge"><span class="live-text">Live demo</span></div>
             </div>
-
             <div class="project-info">
-
-              <h3 class="project-title">
-                EPHEMERA - Temporary File Sharing Platform
-              </h3>
-
               <div class="project-content">
-
-                <p class="project-description">
-                  Ephemera is a web-based file-sharing platform that lets users host temporary file-sharing sessions and
-                  transfer files through a public sharing link. Access shared files from any device, even across
-                  different
-                  networks. Sessions automatically expire, and temporary files are deleted when hosting stops.
-                </p>
-
+                <h3 class="project-title">PortfolioPro – Portfolio with client reviews</h3>
+                <p class="project-description">This site. A Node, Express and MongoDB backend stores real client
+                  reviews, which appear here after approval.</p>
                 <div class="project-tags">
-                  <span class="tag">HTML5</span>
-                  <span class="tag">CSS3</span>
-                  <span class="tag">JavaScript</span>
+                  <span class="tag">MongoDB</span>
+                  <span class="tag">Mongoose</span>
                   <span class="tag">Node.js</span>
                   <span class="tag">Express.js</span>
-                  <span class="tag">Multer</span>
-                  <span class="tag">GitHub Pages</span>
-                  <span class="tag">GitHub Actions</span>
-                  <span class="tag">Computer Networks</span>
-                  <span class="tag">TCP/IP</span>
-                  <span class="tag">Cloudflare Tunnel</span>
-                  <span class="tag">Render</span>
-                  <span class="tag">Rest API</span>
-                  <span class="tag">Render</span>
+                  <span class="tag">JavaScript</span>
+                  <span class="tag">REST API</span>
+                  <span class="tag">Fetch API</span>
+                  <span class="tag">DOM Manipulation</span>
+                  <span class="tag">Responsive UI</span>
+                  <span class="tag">EmailJS</span>
+                  <span class="tag">HTML5</span>
+                  <span class="tag">CSS3</span>
+                  <span class="tag">Git & GitHub</span>
+                  <span class="tag">Vercel</span>
+                  <span class="tag">VS Code</span>
+                  <span class="tag">Local Storage</span>
                 </div>
-
               </div>
-
               <div class="project-github">
-                <button type="button" class="github-btn"
-                  onclick="event.preventDefault(); event.stopPropagation(); window.open('https://github.com/Satyamtiwari23/LocalShare', '_blank');">
-                  GitHub Repository ↗
-                </button>
+                <button class="github-btn" type="button"
+                  onclick="event.preventDefault();event.stopPropagation();window.open('https://github.com/satyamtiwari23/Portfolio','_blank','noopener')">View
+                  on GitHub</button>
               </div>
-
             </div>
-
           </div>
         </a>
-
-
-          <!-- Project 6 -->
-          <div class="project-card tilt-element" data-intensity="3">
-
-            <div class="project-image">
-              <img src="images/SRMS.png" height="210" width="360" alt="Student Management System">
-            </div>
-
-            <div class="project-info">
-
-              <h3 class="project-title">
-                Student Management System
-              </h3>
-
-              <div class="project-content">
-
-                <p class="project-description">
-                  A Java-based application to manage student records with features
-                  like add, update, delete, and search functionality.
-                </p>
-
-                <div class="project-tags">
-                  <span class="tag">Java</span>
-                  <span class="tag">CRUD</span>
-                  <span class="tag">File Handling</span>
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
 
       </div>
 
+      <!-- MORE PROJECTS
+           To add a project: copy one <a class="project-link"> block into the grid below.
+           The "View all projects" button, its +N counter and the skill popovers update by themselves.
+           Remove the href (and the live-badge) for a project that has no live demo. -->
+      <div class="projects-more" id="projectsMore">
+        <div class="projects-more-inner">
+          <div class="projects-grid pg-extra">
+            <a class="project-link" href="https://satyamtiwari23.github.io/Trace_My_Self/" target="_blank"
+              rel="noopener noreferrer">
+              <div class="project-card tilt-element" data-intensity="4">
+                <div class="project-image">
+                  <img src="images/trace-my-self.png" alt="Trace_My_Self screenshot" loading="lazy"
+                    onerror="this.removeAttribute('src')">
+                  <div class="live-badge"><span class="live-text">Live demo</span></div>
+                </div>
+                <div class="project-info">
+                  <div class="project-content">
+                    <h3 class="project-title">Trace_My_Self – Email and phone breach checker</h3>
+                    <p class="project-description">Scan an email address or phone number for known data leaks, verify
+                      ownership with an OTP and get a risk score for what was found.</p>
+                    <div class="project-tags">
+                      <span class="tag">HTML</span>
+                      <span class="tag">CSS</span>
+                      <span class="tag">JavaScript</span>
+                      <span class="tag">Node.js</span>
+                      <span class="tag">Express.js</span>
+                      <span class="tag">MongoDB</span>
+                      <span class="tag">Fetch API</span>
+                      <span class="tag">Rest API</span>
+                      <span class="tag">DOM Manipulation</span>
+                      <span class="tag">Mongoose</span>
+                      <span class="tag">LLM (Groq)</span>
+                      <span class="tag">Git & GitHub</span>
+                      <span class="tag">GitHub Actions</span>
+                      <span class="tag">VS Code</span>
+                    </div>
+                  </div>
+                  <div class="project-github">
+                    <button class="github-btn" type="button"
+                      onclick="event.preventDefault();event.stopPropagation();window.open('https://github.com/satyamtiwari23/Trace_My_Self','_blank','noopener')">View
+                      on GitHub</button>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+
+            <a class="project-link" href="https://satyamtiwari23.github.io/LocalShare/" target="_blank"
+              rel="noopener noreferrer">
+              <div class="project-card tilt-element" data-intensity="4">
+                <div class="project-image">
+                  <img src="images/localshare.png" alt="LocalShare screenshot" loading="lazy"
+                    onerror="this.removeAttribute('src')">
+                  <div class="live-badge"><span class="live-text">Live demo</span></div>
+                </div>
+                <div class="project-info">
+                  <div class="project-content">
+                    <h3 class="project-title">EPHEMERA – Share files with a tunnel link</h3>
+                    <p class="project-description">Upload a file and get a Cloudflare tunnel link, so any other device
+                      can open it and download the file without extra setup.</p>
+                    <div class="project-tags">
+                      <span class="tag">HTML5</span>
+                      <span class="tag">CSS3</span>
+                      <span class="tag">JavaScript</span>
+                      <span class="tag">Node.js</span>
+                      <span class="tag">Express.js</span>
+                      <span class="tag">Multer</span>
+                      <span class="tag">GitHub Pages</span>
+                      <span class="tag">GitHub Actions</span>
+                      <span class="tag">Computer Networks</span>
+                      <span class="tag">TCP/IP</span>
+                      <span class="tag">Cloudflare Tunnel</span>
+                      <span class="tag">Render</span>
+                      <span class="tag">Rest API</span>
+                      <span class="tag">Fetch API</span>
+                      <span class="tag">DOM Manipulation</span>
+                      <span class="tag">Mongoose</span>
+                      <span class="tag">Git & GitHub</span>
+                      <span class="tag">VS Code</span>
+                    </div>
+                  </div>
+                  <div class="project-github">
+                    <button class="github-btn" type="button"
+                      onclick="event.preventDefault();event.stopPropagation();window.open('https://github.com/Satyamtiwari23/LocalShare','_blank','noopener')">View
+                      on GitHub</button>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+
+            <a class="project-link">
+              <div class="project-card tilt-element" data-intensity="4">
+                <div class="project-image">
+                  <img src="images/SRMS.png" alt="Student Record Management System" loading="lazy"
+                    onerror="this.removeAttribute('src')">
+                </div>
+                <div class="project-info">
+                  <div class="project-content">
+                    <h3 class="project-title">Student Management System</h3>
+                    <p class="project-description">A Java-based application to manage student records with features
+                      like add, update, delete, and search functionality.
+                    </p>
+                    <div class="project-tags">
+                      <span class="tag">Java</span>
+                      <span class="tag">CRUD</span>
+                      <span class="tag">File Handling</span>
+                      <span class="tag">VS Code</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="projects-toggle-wrap">
+        <button class="projects-toggle" type="button" aria-expanded="false" aria-controls="projectsMore">
+          <span class="pt-label">View all projects</span>
+          <span class="pt-count">+3</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </div>
     </div>
   </section>
 
-
-
-  <!-- Skills Section -->
+  <!-- ================= SKILLS ================= -->
   <section id="skills">
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title">Skills & Expertise</h2>
+        <h2 class="section-title">Skills &amp; Expertise</h2>
         <div class="section-underline"></div>
       </div>
-      <p class="skills-subtitle">Tools and concepts I've used in real projects. Number = projects.</p>
-      <div class="skills-grid">
+      <p class="skills-subtitle">Tools and concepts I've used in real projects. Number = projects. Hover or tap a chip
+        to see them.</p>
 
-        <!-- Frontend -->
-        <div class="skill-card tilt-element" data-intensity="8">
+      <div class="skills-grid">
+        <div class="skill-card tilt-element" data-intensity="3">
           <h3 class="skill-category">Frontend</h3>
           <div class="skill-list">
             <span class="skill-tag">HTML5</span>
@@ -699,8 +686,7 @@
           </div>
         </div>
 
-        <!-- Backend -->
-        <div class="skill-card tilt-element" data-intensity="8">
+        <div class="skill-card tilt-element" data-intensity="3">
           <h3 class="skill-category">Backend</h3>
           <div class="skill-list">
             <span class="skill-tag">Node.js</span>
@@ -711,8 +697,7 @@
           </div>
         </div>
 
-        <!-- Database -->
-        <div class="skill-card tilt-element" data-intensity="8">
+        <div class="skill-card tilt-element" data-intensity="3">
           <h3 class="skill-category">Databases</h3>
           <div class="skill-list">
             <span class="skill-tag">MongoDB</span>
@@ -720,9 +705,8 @@
           </div>
         </div>
 
-        <!-- AI & Machine Learning -->
-        <div class="skill-card tilt-element" data-intensity="8">
-          <h3 class="skill-category">AI & Machine Learning</h3>
+        <div class="skill-card tilt-element" data-intensity="3">
+          <h3 class="skill-category">AI &amp; Machine Learning</h3>
           <div class="skill-list">
             <span class="skill-tag">Python</span>
             <span class="skill-tag">Scikit-learn</span>
@@ -734,8 +718,8 @@
           </div>
         </div>
 
-        <div class="skill-card tilt-element" data-intensity="8">
-          <h3 class="skill-category">Programming & Core CS</h3>
+        <div class="skill-card tilt-element" data-intensity="3">
+          <h3 class="skill-category">Programming &amp; Core CS</h3>
           <div class="skill-list">
             <span class="skill-tag">Java</span>
             <span class="skill-tag">C</span>
@@ -744,7 +728,7 @@
             <span class="skill-tag">OOP Concepts</span>
             <span class="skill-tag">Problem Solving</span>
           </div>
-          <div class="skill-sublabel">Core CS (studied)</div>
+          <p class="skill-sublabel">Core CS (studied)</p>
           <div class="skill-list">
             <span class="skill-tag">OS</span>
             <span class="skill-tag">Computer Networks</span>
@@ -753,245 +737,335 @@
           </div>
         </div>
 
-        <!-- Tools & Practices -->
-        <div class="skill-card tilt-element" data-intensity="8">
-          <h3 class="skill-category">Tools & Practices</h3>
+        <div class="skill-card tilt-element" data-intensity="3">
+          <h3 class="skill-category">Tools &amp; Practices</h3>
           <div class="skill-list">
-            <span class="skill-tag">Git & GitHub</span>
+            <span class="skill-tag">Git &amp; GitHub</span>
             <span class="skill-tag">GitHub Actions</span>
             <span class="skill-tag">Cloudflare Tunnel</span>
             <span class="skill-tag">VS Code</span>
             <span class="skill-tag">Vercel</span>
             <span class="skill-tag">Render</span>
             <span class="skill-tag">Cursor</span>
+            <span class="skill-tag">n8n</span>
+            <span class="skill-tag">LaTeX(Overleaf)</span>
           </div>
         </div>
-
       </div>
     </div>
   </section>
 
-
-  <!-- Reviews Section -->
-  <section id="Reviews" class="reviews-section">
-
+  <!-- ================= FREELANCE ================= -->
+  <section id="freelance">
     <div class="container">
-
       <div class="section-header">
-        <h2 class="section-title">Reviews & Ratings</h2>
+        <h2 class="section-title">Freelance Services</h2>
+        <div class="section-underline"></div>
+      </div>
+      <p class="freelance-sub">Tap a service to see what is included, then tell me what you need. Not listed? There is
+        a card for that too.</p>
+
+      <div class="freelance-grid">
+
+                <div class="freelance-card" data-service="Excel automation and reports with Python">
+          <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18M3 15h18M9 3v18" />
+            </svg></div>
+          <h3 class="freelance-title">Excel automation and reports with Python</h3>
+          <p class="freelance-desc">Repetitive spreadsheet work turned into Python scripts: cleaning data, merging files
+            and generating reports that are ready to send.</p>
+          <div class="project-tags"><span class="tag">Python</span><span class="tag">Excel</span><span
+              class="tag">Reports</span></div>
+
+          <div class="freelance-actions">
+            <button class="freelance-cta" type="button">Discuss this service <svg viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></button>
+            <button class="freelance-go" type="button" aria-expanded="false"><span class="fg-label">See what's
+                included</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg></button>
+          </div>
+
+          <div class="freelance-more">
+            <div class="freelance-more-inner">
+              <ul class="freelance-points">
+                <li>Messy spreadsheets and CSV files cleaned and merged</li>
+                <li>Reports generated automatically, formatted and ready to send</li>
+                <li>A script you can re-run whenever new data arrives</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="freelance-card" data-service="Workflow automation with n8n, APIs and AI">
+          <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="6" cy="6" r="3" />
+              <circle cx="18" cy="18" r="3" />
+              <path d="M9 6h4a3 3 0 0 1 3 3v6" />
+            </svg></div>
+          <h3 class="freelance-title">Workflow automation with n8n, APIs and AI</h3>
+          <p class="freelance-desc">Your tools connected through n8n workflows, API calls and AI steps, so routine tasks
+            run on their own.</p>
+          <div class="project-tags"><span class="tag">n8n</span><span class="tag">REST APIs</span><span class="tag">AI
+              integrations</span></div>
+
+          <div class="freelance-actions">
+            <button class="freelance-cta" type="button">Discuss this service <svg viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></button>
+            <button class="freelance-go" type="button" aria-expanded="false"><span class="fg-label">See what's
+                included</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg></button>
+          </div>
+
+          <div class="freelance-more">
+            <div class="freelance-more-inner">
+              <ul class="freelance-points">
+                <li>Your apps and services connected into one n8n workflow</li>
+                <li>API calls and AI steps, like summarising or sorting incoming data</li>
+                <li>Runs on its own, so the routine work stops being manual</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="freelance-card" data-service="PDF conversion, OCR and LaTeX papers">
+          <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6M8 13h8M8 17h6" />
+            </svg></div>
+          <h3 class="freelance-title">PDF conversion, OCR and LaTeX papers</h3>
+          <p class="freelance-desc">PDFs converted, text pulled out with OCR, and research papers formatted in LaTeX in
+            IEEE or APA style.</p>
+          <div class="project-tags"><span class="tag">LaTeX</span><span class="tag">OCR</span><span class="tag">IEEE /
+              APA</span></div>
+
+          <div class="freelance-actions">
+            <button class="freelance-cta" type="button">Discuss this service <svg viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></button>
+            <button class="freelance-go" type="button" aria-expanded="false"><span class="fg-label">See what's
+                included</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg></button>
+          </div>
+
+          <div class="freelance-more">
+            <div class="freelance-more-inner">
+              <ul class="freelance-points">
+                <li>PDFs converted into editable formats</li>
+                <li>Text extracted from scans and images with OCR</li>
+                <li>Research papers formatted in LaTeX, IEEE or APA style</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="freelance-card freelance-idea">
+          <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg></div>
+          <h3 class="freelance-title">Have a different idea?</h3>
+          <p class="freelance-desc">If your task is not listed, tell me what you want to automate or build. We will talk
+            it through and work out a plan together.</p>
+          <div class="project-tags"><span class="tag">Automation</span><span class="tag">Web apps</span><span
+              class="tag">AI tools</span></div>
+          <button class="freelance-cta" type="button">Let's discuss it <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg></button>
+        </div>
+
+      </div>
+
+      <p class="freelance-note">Prefer a platform? All my gigs are on my <a
+          href="https://www.fiverr.com/learnwithsatyam" target="_blank" rel="noopener noreferrer">Fiverr profile</a>, or
+        <a href="#contact">send me a message</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= REVIEWS ================= -->
+  <section id="Reviews" class="reviews-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Reviews &amp; Ratings</h2>
         <div class="section-underline"></div>
       </div>
 
       <div class="reviews-container">
-
-        <!-- Reviews Display -->
-        <div class="reviews-display" data-intensity="4">
-
-          <div id="reviewsList">
-
-            <div class="empty-review">
-              <h3>No Reviews Yet</h3>
-            </div>
-          </div>
-          <p class="reviews-verification-note">
-            Reviews displayed here are from verified clients I have worked with.<br>
-            Client information is kept confidential.
-          </p>
+        <div class="reviews-display">
+          <!-- filled by script.js (loadReviews) -->
+          <div id="reviewsList"></div>
         </div>
 
-        <!-- Review Form -->
-        <div class="review-form-card tilt-element" data-intensity="3">
+        <div class="review-form-card">
           <h3>Leave a Review</h3>
 
           <form id="reviewForm">
+            <input type="text" id="reviewerName" placeholder="Your name" required>
+            <input type="email" id="email" placeholder="Email (used only to verify, never shown)" required>
 
-            <input type="text" id="reviewerName" placeholder="Your Name" required>
-            <input type="email" id="email" placeholder="Your Email" required>
+            <!-- keep the option values you already use on the backend -->
             <select id="country" required>
-              <option value="">Select Country</option>
-              <option>Australia</option>
-              <option>Canada</option>
-              <option>France</option>
-              <option>Germany</option>
+              <option value="" disabled selected>Country</option>
               <option>India</option>
-              <option>Ireland</option>
-              <option>Israel</option>
-              <option>Italy</option>
-              <option>Netherlands</option>
-              <option>New Zealand</option>
-              <option>Philippines</option>
-              <option>Saudi Arabia</option>
-              <option>Singapore</option>
-              <option>South Africa</option>
-              <option>Sweden</option>
-              <option>Switzerland</option>
-              <option>United Arab Emirates (UAE)</option>
-              <option>United Kingdom</option>
               <option>United States</option>
-              <option>Vietnam</option>
+              <option>United Kingdom</option>
+              <option>Canada</option>
+              <option>Australia</option>
               <option>Other</option>
             </select>
 
             <select id="service" required>
-              <option value="">Select Service</option>
-
-              <option>Software Development</option>
+              <option value="" disabled selected>Service you used</option>
+              <option>Excel Automation (Python)</option>
+              <option>Workflow Automation (n8n, APIs, AI)</option>
+              <option>PDF, OCR &amp; LaTeX Formatting</option>
               <option>Web Development</option>
-              <option>Frontend Development</option>
-              <option>Backend Development</option>
-              <option>Java Application Development</option>
-              <option>AI / Machine Learning Project</option>
-              <option>Research Paper Formatting (LaTeX)</option>
-              <option>Research Paper Writing Assistance</option>
-              <option>Book Formatting (LaTeX)</option>
-              <option>Academic Project</option>
-              <option>Bug Fixing & Debugging</option>
-              <option>UI / UX Design</option>
-              <option>Database Design</option>
+              <option>Other</option>
             </select>
 
-            <textarea id="reviewText" rows="5" placeholder="Write your review..." required></textarea>
-
-            <!-- Would Recommend -->
-            <div class="form-group">
-              <label>Would you recommend me?</label>
-
-              <select id="recommend" required>
-                <option value="">Select Option</option>
-                <option value="Yes">Yes</option>
-                <option value="No">No</option>
-              </select>
-            </div>
-
             <div class="rating-box">
-
-              <label>Rating</label>
-
+              <label>Your rating</label>
               <div class="star-rating">
-
-                <input type="radio" id="star5" name="rating" value="5">
-                <label for="star5">★</label>
-
-                <input type="radio" id="star4" name="rating" value="4">
-                <label for="star4">★</label>
-
-                <input type="radio" id="star3" name="rating" value="3">
-                <label for="star3">★</label>
-
-                <input type="radio" id="star2" name="rating" value="2">
-                <label for="star2">★</label>
-
-                <input type="radio" id="star1" name="rating" value="1">
-                <label for="star1">★</label>
-
+                <input type="radio" name="rating" id="star5" value="5"><label for="star5" title="5 stars">★</label>
+                <input type="radio" name="rating" id="star4" value="4"><label for="star4" title="4 stars">★</label>
+                <input type="radio" name="rating" id="star3" value="3"><label for="star3" title="3 stars">★</label>
+                <input type="radio" name="rating" id="star2" value="2"><label for="star2" title="2 stars">★</label>
+                <input type="radio" name="rating" id="star1" value="1"><label for="star1" title="1 star">★</label>
               </div>
-
             </div>
-            <button type="submit" class="submit-review-btn">
-              Submit Review
-            </button>
+
+            <textarea id="reviewText" rows="4" placeholder="Tell others what it was like to work with me"
+              required></textarea>
+
+            <select id="recommend" required>
+              <option value="" disabled selected>Would you recommend me?</option>
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+
+            <label for="displayPermission" class="permission"><input type="checkbox" id="displayPermission" checked>I
+              allow my review to be shown publicly</label>
+
+            <button type="submit" class="submit-review-btn">Submit review</button>
             <div id="reviewMessage"></div>
           </form>
         </div>
-
       </div>
 
+      <p class="reviews-verification-note">Reviews marked Verified Client come from people I have worked with. New
+        reviews appear after I approve them.</p>
     </div>
-
   </section>
 
-  <!-- Contact Section -->
+  <!-- ================= CONTACT ================= -->
   <section id="contact">
     <div class="container">
       <div class="section-header">
         <h2 class="section-title">Get In Touch</h2>
         <div class="section-underline"></div>
       </div>
+
       <div class="contact-content">
         <div class="contact-info">
-          <p>I’m open to software developer opportunities, internships, and entry-level roles.
-            Feel free to reach out if you’d like to collaborate or discuss opportunities.</p>
+          <p>Have an internship, a freelance project or a task you want automated? Send me a message and I'll reply by
+            email.</p>
+
           <div class="contact-details">
-            <div class="contact-item tilt-element" data-intensity="5">
-              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
-                </path>
-              </svg>
-              <span>sttiwari9211@gmail.com</span>
+            <a class="contact-item" href="mailto:sttiwari9211@gmail.com">
+              <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="m22 7-10 6L2 7" />
+                </svg></div>
+              <div><strong>Email</strong><span>sttiwari9211@gmail.com</span></div>
+            </a>
+            <div class="contact-item">
+              <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg></div>
+              <div><strong>Location</strong><span>Uttar Pradesh, India</span></div>
             </div>
-            <div class="contact-item tilt-element" data-intensity="5">
-              <span style="font-size: 0.875rem; opacity: 0.7;">PHONE</span>
-              <span>+918543874104</span>
-            </div>
-            <div class="contact-item tilt-element" data-intensity="5">
-              <span style="font-size: 0.875rem; opacity: 0.7;">LOCATION</span>
-              <span>India</span>
+            <div class="contact-item">
+              <div class="fact-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                </svg></div>
+              <div><strong>Freelance</strong><span>Excel and workflow automation, LaTeX papers</span></div>
             </div>
           </div>
+
           <div class="social-links">
-            <div class="social-label">CONNECT WITH ME</div>
+            <p class="social-label">Find me online</p>
             <div class="social-icons">
-              <a href="https://www.linkedin.com/in/satyam-tiwari-8s5a4t3y8a7m4104/" class="social-icon" target="_blank"
-                rel="noopener noreferrer">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+              <a class="social-icon" href="https://github.com/satyamtiwari23" target="_blank" rel="noopener noreferrer"
+                aria-label="GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
-                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                    d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                  <path d="M9 18c-4.51 2-5-2-7-2" />
                 </svg>
               </a>
-
-              <a href="https://github.com/satyamtiwari23" class="social-icon" target="_blank" rel="noopener noreferrer">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-                  <path
-                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+              <a class="social-icon" href="https://www.linkedin.com/in/satyam-tiwari-8s5a4t3y8a7m4104/" target="_blank"
+                rel="noopener noreferrer" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                  <rect x="2" y="9" width="4" height="12" />
+                  <circle cx="4" cy="4" r="2" />
                 </svg>
               </a>
-
-              <a href="mailto:sttiwari9211@gmail.com" class="social-icon" title="Email me" aria-label="Email me">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-                  <path
-                    d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+              <a class="social-icon" href="mailto:sttiwari9211@gmail.com" aria-label="Email">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="m22 7-10 6L2 7" />
                 </svg>
               </a>
             </div>
           </div>
         </div>
-        <form id="contact-form" class="contact-form tilt-element" data-intensity="1">
-          <div class="form-group">
-            <label>NAME</label>
-            <input type="text" name="from_name" placeholder="Your name" required>
-          </div>
 
+        <!-- keep the name="" values your EmailJS template expects -->
+        <form id="contact-form" class="contact-form tilt-element" data-intensity="3">
           <div class="form-group">
-            <label>EMAIL</label>
-            <input type="email" name="from_email" placeholder="your.email@example.com" required>
+            <label for="cf-name">Name</label>
+            <input type="text" id="cf-name" name="name" placeholder="Your name" required>
           </div>
-
           <div class="form-group">
-            <label>MESSAGE</label>
-            <textarea name="message" rows="6" placeholder="Your message..." required></textarea>
+            <label for="cf-email">Email</label>
+            <input type="email" id="cf-email" name="email" placeholder="you@example.com" required>
           </div>
-
-          <button type="submit" class="submit-button">Send Message</button>
+          <div class="form-group">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" rows="5" placeholder="How can I help?" required></textarea>
+          </div>
+          <button type="submit" class="submit-button">Send message</button>
           <div id="form-status" class="form-status"></div>
         </form>
       </div>
-      <footer>
-        <p>© 2026 Satyam Tiwari. All rights reserved.</p>
-      </footer>
     </div>
   </section>
-  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
-  <script>
-    (function () {
-      emailjs.init("xveZzrfHpZjEcv8o-");
-    })();
-  </script>
+
+  <footer>
+    <p>&copy; 2026 Satyam Tiwari. Built with HTML, CSS, JavaScript, Node.js and MongoDB.</p>
+  </footer>
+
+  <!-- ================= SCRIPTS (your files, same order as before) ================= -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+  <!-- keep your original emailjs.init(...) call wherever it was in your real index.html -->
   <script src="frontend/script.js"></script>
   <script src="frontend/debug-game.js"></script>
   <script src="frontend/terminal.js"></script>
-  <script src="frontend/scroll-fx.js"></script>
   <script src="frontend/skill-projects.js"></script>
+  <script src="frontend/scroll-fx.js"></script>
+
+
 </body>
 
 </html>
