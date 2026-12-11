@@ -283,7 +283,15 @@
       if (args.join(' ') === 'hire me') {
         return [ok('Access granted.')].concat(COMMANDS.hire());
       }
-      return [err('Permission denied.') + ' Nice try 😄'];
+      if (args.join(' ') === 'admin') {
+        // hidden: not in help, not in Tab completion. The page itself is protected by a password.
+        afterPrint = async () => {
+          await sleep(900);
+          window.location.href = 'frontend/admin.html';
+        };
+        return [dim('Checking credentials...'), ok('Opening the admin console.')];
+      }
+      return [err('Permission denied.') + ' Nice try 😄' + '\nSudo comand is for authorized members'];
     },
 
     rm() {

@@ -175,6 +175,11 @@ function setBtnState(btn, state, text) {
 
 // EmailJS public key (safe to keep in the frontend). The guard keeps the whole
 // script working even if the EmailJS CDN is blocked.
+// Where the backend lives (reviews, saved contact messages, admin page)
+const API_BASE = "https://portfolio-beryl-delta-52.vercel.app";
+
+// EmailJS public key (safe to keep in the frontend). The guard keeps the whole
+// script working even if the EmailJS CDN is blocked.
 if (window.emailjs) emailjs.init({ publicKey: "xveZzrfHpZjEcv8o-" });
 
 const form = document.getElementById("contact-form");
@@ -189,38 +194,46 @@ if (form) {
     const message = form.querySelector('[name="message"]').value.trim();
 
     status.style.display = "none";
-
-    if (!window.emailjs) {
-      status.style.display = "";
-      status.className = "form-status error";
-      status.innerHTML = "❌ Mail service could not load. Please email me directly.";
-      setBtnState(btn, "error", "Couldn't send");
-      return;
-    }
-
     setBtnState(btn, "loading", "Sending...");
 
-    emailjs.send("service_lgozq4v", "template_8sjln8m", {
-      // same value under every name a template commonly uses
-      name: name, from_name: name, user_name: name,
-      email: email, from_email: email, user_email: email, reply_to: email,
-      message: message
-    })
-      .then(() => {
+    // 1) the email notification (EmailJS)   2) a saved copy for the admin page.
+    // The message counts as delivered if EITHER of the two worked.
+    const mailJob = window.emailjs
+      ? emailjs.send("service_lgozq4v", "template_8sjln8m", {
+        // same value under every name a template commonly uses
+        name: name, from_name: name, user_name: name,
+        email: email, from_email: email, user_email: email, reply_to: email,
+        message: message
+      })
+      : Promise.reject(new Error("EmailJS did not load"));
+
+    const saveJob = fetch(API_BASE + "/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name, email: email, message: message })
+    }).then(res => {
+      if (!res.ok) throw new Error("Saving the message failed: " + res.status);
+    });
+
+    Promise.allSettled([mailJob, saveJob]).then(results => {
+      results.forEach(r => { if (r.status === "rejected") console.log(r.reason); });
+
+      const delivered = results.some(r => r.status === "fulfilled");
+
+      status.style.display = "";
+
+      if (delivered) {
         setBtnState(btn, "success", "Message sent!");
-        status.style.display = "";
         status.className = "form-status success";
         status.innerHTML = "✅ Your message has been sent successfully. I will get back to you soon.";
         setTimeout(() => { status.style.display = "none"; }, 4000);
         form.reset();
-      })
-      .catch((error) => {
+      } else {
         setBtnState(btn, "error", "Couldn't send, try again");
-        status.style.display = "";
         status.className = "form-status error";
         status.innerHTML = "❌ Something went wrong. Please try again later.";
-        console.log(error);
-      });
+      }
+    });
   });
 }
 

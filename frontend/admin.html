@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin</title>
+
+  <!-- private page: keep it out of search engines and caches -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+
+  <!-- The page may only talk to my own API and may not load anything from anywhere else.
+       (If you ever test against a local backend, add its address to connect-src.) -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://portfolio-beryl-delta-52.vercel.app; base-uri 'none'; form-action 'none'">
+
+  <link rel="icon" type="image/png" href="images/Logo.png">
+
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --card-2: #eff1f6;
+      --text: #0c1020;
+      --text-2: #39425a;
+      --muted: #647089;
+      --border: #dce0ea;
+      --accent: #2f5bea;
+      --accent-soft: rgba(47, 91, 234, 0.1);
+      --ok: #16a34a;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --shadow: 0 10px 30px -14px rgb(12 16 32 / 0.25);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dark {
+      --bg: #0a0d14;
+      --card: #0f141e;
+      --card-2: #171c28;
+      --text: #f2f4f8;
+      --text-2: #c2c8d6;
+      --muted: #8993a8;
+      --border: #232b3c;
+      --accent: #7da4ff;
+      --accent-soft: rgba(125, 164, 255, 0.12);
+      --shadow: 0 10px 30px -14px rgb(0 0 0 / 0.7);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] { display: none !important; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+
+    /* ---------- header ---------- */
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.85rem; }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e40af, #0f172a);
+      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.18);
+    }
+
+    h1 { font-size: 1.25rem; letter-spacing: -0.01em; }
+    .sub { font-size: 0.82rem; color: var(--muted); }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    /* ---------- buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--text);
+      color: var(--bg);
+      font: 600 0.85rem inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease), border-color 0.2s, background-color 0.2s, color 0.2s, opacity 0.2s;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: progress; transform: none; }
+
+    .btn.ghost { background: transparent; color: var(--text); }
+    .btn.ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .btn.good { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn.danger { background: transparent; color: var(--bad); border-color: rgba(220, 38, 38, 0.45); }
+    .btn.danger:hover { background: rgba(220, 38, 38, 0.1); }
+    .btn.armed { background: var(--bad); color: #fff; border-color: var(--bad); }
+
+    .btn.small { padding: 0.35rem 0.7rem; font-size: 0.78rem; border-radius: 8px; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ---------- login ---------- */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .login { max-width: 400px; margin: 12vh auto 0; padding: 1.75rem; }
+    .login h2 { font-size: 1.15rem; margin-bottom: 0.25rem; }
+    .login p.hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.1rem; }
+
+    .field { position: relative; }
+
+    input[type="password"], input[type="text"], textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .field input { padding-right: 4.2rem; }
+
+    .peek {
+      position: absolute;
+      top: 50%;
+      right: 0.5rem;
+      transform: translateY(-50%);
+      padding: 0.25rem 0.55rem;
+      border: 0;
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .login .btn { width: 100%; margin-top: 0.9rem; padding: 0.7rem; }
+
+    .error { min-height: 1.3em; margin-top: 0.7rem; font-size: 0.85rem; color: var(--bad); }
+
+    /* ---------- stats + tabs ---------- */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .stat { padding: 0.9rem 1rem; }
+    .stat b { display: block; font-size: 1.5rem; line-height: 1.1; }
+    .stat span { font-size: 0.78rem; color: var(--muted); }
+    .stat.hot b { color: var(--accent); }
+
+    .tabs {
+      display: flex;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab {
+      padding: 0.6rem 1rem;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: var(--muted);
+      font: 600 0.92rem inherit;
+      cursor: pointer;
+    }
+
+    .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+
+    .count {
+      display: inline-block;
+      min-width: 1.4rem;
+      margin-left: 0.3rem;
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      text-align: center;
+    }
+
+    .count:empty { display: none; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+
+    .chip {
+      padding: 0.3rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-2);
+      font: 500 0.8rem inherit;
+      cursor: pointer;
+    }
+
+    .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+
+    /* ---------- list items ---------- */
+    .item {
+      position: relative;
+      margin-bottom: 0.8rem;
+      padding: 1.1rem 1.2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      animation: in 0.35s var(--ease);
+    }
+
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .item.unread { border-color: var(--accent); }
+    .item.unread::before {
+      content: "";
+      position: absolute;
+      top: 1.25rem;
+      left: -5px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .item-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.6rem; }
+    .item-head h3 { font-size: 1rem; }
+    .item-head a, .meta { font-size: 0.82rem; color: var(--muted); }
+    .item-head a { color: var(--accent); text-decoration: none; word-break: break-all; }
+    .item-head a:hover { text-decoration: underline; }
+
+    time { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+
+    .body {
+      margin: 0.4rem 0 0.9rem;
+      color: var(--text-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin-bottom: 0.4rem; }
+    .stars { color: #f5b50a; letter-spacing: 1px; }
+
+    .pill {
+      padding: 0.1rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill.ok { color: var(--ok); border-color: rgba(22, 163, 74, 0.5); background: rgba(22, 163, 74, 0.1); }
+    .pill.warn { color: var(--warn); border-color: rgba(217, 119, 6, 0.5); background: rgba(217, 119, 6, 0.1); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .edit label { display: block; margin: 0.6rem 0 0.25rem; font-size: 0.78rem; color: var(--muted); }
+    .edit textarea { min-height: 110px; resize: vertical; }
+
+    .empty { padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
+
+    /* ---------- toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.4rem;
+      transform: translate(-50%, 20px);
+      max-width: 90vw;
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.3s var(--ease);
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { background: var(--bad); color: #fff; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .item { animation: none; }
+      .btn:hover { transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">S</div>
+        <div>
+          <h1>Admin console</h1>
+          <p class="sub">Private. Authorised use only.</p>
+        </div>
+      </div>
+
+      <div class="top-actions" id="topActions" hidden>
+        <button class="btn ghost" id="refreshBtn" type="button">Refresh</button>
+        <a class="btn ghost" href="index.html">View site</a>
+        <button class="btn" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </header>
+
+    <!-- LOGIN -->
+    <section class="card login" id="loginView">
+      <h2>Sign in</h2>
+      <p class="hint">Enter the admin password to continue.</p>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="field">
+          <input type="password" id="pw" required maxlength="200" placeholder="Password" aria-label="Admin password"
+            autocomplete="current-password">
+          <button type="button" class="peek" id="peek" aria-label="Show or hide the password">Show</button>
+        </div>
+        <button class="btn" id="loginBtn" type="submit">Log in</button>
+        <p class="error" id="loginError" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- APP -->
+    <section id="appView" hidden>
+      <div class="stats" id="stats"></div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tabMessages" data-tab="messages" aria-selected="true">Messages<span
+            class="count" id="cMessages"></span></button>
+        <button class="tab" role="tab" id="tabReviews" data-tab="reviews" aria-selected="false">Reviews<span
+            class="count" id="cReviews"></span></button>
+      </div>
+
+      <div class="filters" id="filters"></div>
+      <div id="list"></div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         CONFIG
+      ========================================================= */
+      var API = 'https://portfolio-beryl-delta-52.vercel.app';
+      var TOKEN_KEY = 'adm.token';
+      var EXP_KEY = 'adm.exp';
+
+      // same light / dark choice as the portfolio
+      try {
+        document.documentElement.classList.toggle('dark', (localStorage.getItem('theme') || 'dark') === 'dark');
+      } catch (e) { /* storage blocked: stay dark */ }
+
+      var $ = function (sel) { return document.querySelector(sel); };
+
+      var state = {
+        messages: [],
+        reviews: [],
+        tab: 'messages',
+        mFilter: 'all',       // all | unread
+        rFilter: 'pending',   // pending | published | all
+        editing: null         // id of the review being edited
+      };
+
+      var expiryTimer = null;
+
+      /* =========================================================
+         TINY DOM HELPER
+         Everything from the server is put on the page with
+         textContent, never as HTML, so a hostile message or
+         review cannot run code here.
+      ========================================================= */
+      function h(tag, props) {
+        var el = document.createElement(tag);
+        var kids = Array.prototype.slice.call(arguments, 2);
+
+        if (props) {
+          Object.keys(props).forEach(function (k) {
+            var v = props[k];
+            if (v == null || v === false) return;
+            if (k === 'class') el.className = v;
+            else if (k === 'text') el.textContent = v;
+            else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+            else el.setAttribute(k, v === true ? '' : v);
+          });
+        }
+
+        kids.forEach(function add(c) {
+          if (c == null || c === false) return;
+          if (Array.isArray(c)) { c.forEach(add); return; }
+          el.append(c.nodeType ? c : document.createTextNode(String(c)));
+        });
+
+        return el;
+      }
+
+      function fmtDate(iso) {
+        var d = new Date(iso);
+        return isNaN(d) ? '' : d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      }
+
+      var EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+
+      function toast(text, kind) {
+        var t = $('#toast');
+        t.textContent = text;
+        t.className = 'toast show' + (kind === 'error' ? ' error' : '');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(function () { t.className = 'toast'; }, 2800);
+      }
+
+      /* =========================================================
+         API
+      ========================================================= */
+      function api(path, opts) {
+        opts = opts || {};
+        var token = sessionStorage.getItem(TOKEN_KEY);
+        var headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = 'Bearer ' + token;
+
+        return fetch(API + path, {
+          method: opts.method || 'GET',
+          headers: headers,
+          body: opts.body ? JSON.stringify(opts.body) : undefined,
+          cache: 'no-store',
+          referrerPolicy: 'no-referrer'
+        }).then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (data) {
+            if (res.status === 401 && token) {
+              logout('Session expired. Please log in again.');
+              throw new Error('unauthorized');
+            }
+            if (!res.ok) throw new Error((data && data.message) || 'Request failed (' + res.status + ')');
+            return data;
+          });
+        });
+      }
+
+      /* =========================================================
+         LOGIN / LOGOUT
+      ========================================================= */
+      function setLoginError(text) { $('#loginError').textContent = text || ''; }
+
+      function showApp() {
+        $('#loginView').hidden = true;
+        $('#appView').hidden = false;
+        $('#topActions').hidden = false;
+      }
+
+      function logout(message) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(EXP_KEY);
+        clearTimeout(expiryTimer);
+
+        state.messages = [];
+        state.reviews = [];
+        state.editing = null;
+
+        $('#appView').hidden = true;
+        $('#topActions').hidden = true;
+        $('#loginView').hidden = false;
+        $('#list').textContent = '';
+        $('#pw').value = '';
+        setLoginError(message || '');
+      }
+
+      function armExpiry(expMs) {
+        clearTimeout(expiryTimer);
+        var left = expMs - Date.now();
+        if (left <= 0) { logout('Session expired. Please log in again.'); return; }
+        expiryTimer = setTimeout(function () { logout('Session expired. Please log in again.'); }, left);
+      }
+
+      $('#loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var pw = $('#pw').value;
+        var btn = $('#loginBtn');
+
+        setLoginError('');
+        btn.disabled = true;
+        btn.textContent = 'Checking...';
+
+        api('/api/admin/login', { method: 'POST', body: { password: pw } })
+          .then(function (data) {
+            var exp = Date.now() + (data.expiresInMs || 30 * 60 * 1000);
+            sessionStorage.setItem(TOKEN_KEY, data.token);
+            sessionStorage.setItem(EXP_KEY, String(exp));
+            $('#pw').value = '';
+            armExpiry(exp);
+            showApp();
+            return loadAll();
+          })
+          .catch(function (err) {
+            if (err.message !== 'unauthorized') setLoginError(err.message || 'Could not log in');
+          })
+          .then(function () {
+            btn.disabled = false;
+            btn.textContent = 'Log in';
+          });
+      });
+
+      $('#peek').addEventListener('click', function () {
+        var input = $('#pw');
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        this.textContent = show ? 'Hide' : 'Show';
+      });
+
+      $('#logoutBtn').addEventListener('click', function () { logout('You are logged out.'); });
+      $('#refreshBtn').addEventListener('click', function () { loadAll(true); });
+
+      /* =========================================================
+         LOAD DATA
+      ========================================================= */
+      function loadAll(announce) {
+        return Promise.all([api('/api/admin/messages'), api('/api/admin/reviews')])
+          .then(function (r) {
+            state.messages = r[0].messages || [];
+            state.reviews = r[1].reviews || [];
+            render();
+            if (announce) toast('Refreshed');
+          })
+          .catch(function (err) {
+            if (err.message !== 'unauthorized') toast(err.message || 'Could not load data', 'error');
+          });
+      }
+
+      /* =========================================================
+         SMALL HELPERS FOR BUTTONS
+      ========================================================= */
+      // disables the button while the request runs
+      function run(btn, work) {
+        btn.disabled = true;
+        return work()
+          .catch(function (err) {
+            if (err.message !== 'unauthorized') toast(err.message || 'Something went wrong', 'error');
+          })
+          .then(function () { btn.disabled = false; });
+      }
+
+      function button(label, cls, onClick) {
+        var b = h('button', { type: 'button', class: 'btn small ' + cls, text: label });
+        b.addEventListener('click', function () { onClick(b); });
+        return b;
+      }
+
+      // a delete button that asks for a second click
+      function deleteButton(label, doDelete) {
+        var b = h('button', { type: 'button', class: 'btn small danger', text: label });
+        var timer = null;
+
+        b.addEventListener('click', function () {
+          if (b.classList.contains('armed')) {
+            clearTimeout(timer);
+            run(b, doDelete);
+            return;
+          }
+          b.classList.add('armed');
+          b.textContent = 'Click again to delete';
+          timer = setTimeout(function () {
+            b.classList.remove('armed');
+            b.textContent = label;
+          }, 3000);
+        });
+
+        return b;
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { toast('Copied'); },
+            function () { toast('Could not copy', 'error'); }
+          );
+        }
+      }
+
+      /* =========================================================
+         MESSAGES
+      ========================================================= */
+      function setRead(m, read) {
+        return api('/api/admin/messages/' + m._id, { method: 'PATCH', body: { read: read } })
+          .then(function () { m.read = read; render(); });
+      }
+
+      function messageCard(m) {
+        var validMail = EMAIL_RE.test(m.email || '');
+        var replyHref = validMail
+          ? 'mailto:' + m.email + '?subject=' + encodeURIComponent('Re: your message') +
+            '&body=' + encodeURIComponent('Hi ' + m.name + ',\n\n')
+          : null;
+
+        var reply = h('a', { class: 'btn small ghost', text: 'Reply', href: replyHref });
+        reply.addEventListener('click', function () { if (!m.read) setRead(m, true).catch(function () { }); });
+
+        return h('article', { class: 'item' + (m.read ? '' : ' unread') },
+          h('div', { class: 'item-head' },
+            h('div', null,
+              h('h3', { text: m.name }),
+              validMail ? h('a', { href: 'mailto:' + m.email, text: m.email }) : h('span', { class: 'meta', text: m.email })
+            ),
+            h('time', { text: fmtDate(m.createdAt) })
+          ),
+          h('p', { class: 'body', text: m.message }),
+          h('div', { class: 'actions' },
+            button(m.read ? 'Mark as unread' : 'Mark as read', 'ghost', function (b) {
+              run(b, function () { return setRead(m, !m.read); });
+            }),
+            validMail ? reply : null,
+            validMail ? button('Copy email', 'ghost', function () { copyText(m.email); }) : null,
+            deleteButton('Delete', function () {
+              return api('/api/admin/messages/' + m._id, { method: 'DELETE' }).then(function () {
+                state.messages = state.messages.filter(function (x) { return x._id !== m._id; });
+                render();
+                toast('Message deleted');
+              });
+            })
+          )
+        );
+      }
+
+      /* =========================================================
+         REVIEWS
+         (the site shows a review only when approved AND verified are both on)
+      ========================================================= */
+      var isPublished = function (r) { return !!(r.approved && r.verifiedClient); };
+
+      function patchReview(r, body, doneText) {
+        return api('/api/admin/reviews/' + r._id, { method: 'PATCH', body: body }).then(function (data) {
+          Object.assign(r, data.review);
+          state.editing = null;
+          render();
+          if (doneText) toast(doneText);
+        });
+      }
+
+      function stars(n) {
+        var v = Math.max(0, Math.min(5, Number(n) || 0));
+        return '★'.repeat(v) + '☆'.repeat(5 - v);
+      }
+
+      function reviewCard(r) {
+        if (state.editing === r._id) return reviewEditor(r);
+
+        var status;
+        if (isPublished(r)) status = h('span', { class: 'pill ok', text: 'Published on site' });
+        else if (r.approved) status = h('span', { class: 'pill warn', text: 'Approved, hidden (not verified)' });
+        else status = h('span', { class: 'pill warn', text: 'Pending' });
+
+        var publish = r.approved
+          ? button('Unpublish', 'ghost', function (b) {
+            run(b, function () { return patchReview(r, { approved: false }, 'Unpublished'); });
+          })
+          : button('Publish', 'good', function (b) {
+            run(b, function () { return patchReview(r, { approved: true, verifiedClient: true }, 'Published on the site'); });
+          });
+
+        var validMail = EMAIL_RE.test(r.email || '');
+
+        return h('article', { class: 'item' },
+          h('div', { class: 'item-head' },
+            h('div', null,
+              h('h3', { text: r.name }),
+              validMail ? h('a', { href: 'mailto:' + r.email, text: r.email }) : h('span', { class: 'meta', text: r.email || '' })
+            ),
+            h('time', { text: fmtDate(r.createdAt) })
+          ),
+          h('div', { class: 'row' },
+            h('span', { class: 'stars', 'aria-label': r.rating + ' out of 5', text: stars(r.rating) }),
+            r.country ? h('span', { class: 'pill', text: r.country }) : null,
+            r.service ? h('span', { class: 'pill', text: r.service }) : null,
+            r.recommend ? h('span', { class: 'pill', text: 'Recommends: ' + r.recommend }) : null,
+            r.verifiedClient ? h('span', { class: 'pill ok', text: 'Verified client' }) : null,
+            status
+          ),
+          h('p', { class: 'body', text: r.review }),
+          h('div', { class: 'actions' },
+            publish,
+            button(r.verifiedClient ? 'Remove verified' : 'Mark verified', 'ghost', function (b) {
+              run(b, function () { return patchReview(r, { verifiedClient: !r.verifiedClient }, 'Updated'); });
+            }),
+            button('Edit', 'ghost', function () { state.editing = r._id; render(); }),
+            deleteButton('Delete', function () {
+              return api('/api/admin/reviews/' + r._id, { method: 'DELETE' }).then(function () {
+                state.reviews = state.reviews.filter(function (x) { return x._id !== r._id; });
+                render();
+                toast('Review deleted');
+              });
+            })
+          )
+        );
+      }
+
+      function reviewEditor(r) {
+        var name = h('input', { type: 'text', maxlength: '80', value: r.name || '', 'aria-label': 'Reviewer name' });
+        var text = h('textarea', { maxlength: '1000', 'aria-label': 'Review text' });
+        text.value = r.review || '';
+
+        return h('article', { class: 'item edit' },
+          h('div', { class: 'item-head' }, h('h3', { text: 'Edit review' }), h('time', { text: fmtDate(r.createdAt) })),
+          h('label', { text: 'Name' }), name,
+          h('label', { text: 'Review text (fix typos, keep the meaning)' }), text,
+          h('div', { class: 'actions' },
+            button('Save', 'good', function (b) {
+              run(b, function () { return patchReview(r, { name: name.value, review: text.value }, 'Saved'); });
+            }),
+            button('Cancel', 'ghost', function () { state.editing = null; render(); })
+          )
+        );
+      }
+
+      /* =========================================================
+         RENDER
+      ========================================================= */
+      function statCard(value, label, hot) {
+        return h('div', { class: 'card stat' + (hot && value > 0 ? ' hot' : '') },
+          h('b', { text: String(value) }), h('span', { text: label }));
+      }
+
+      function renderStats() {
+        var unread = state.messages.filter(function (m) { return !m.read; }).length;
+        var pending = state.reviews.filter(function (r) { return !r.approved; }).length;
+        var published = state.reviews.filter(isPublished).length;
+
+        var box = $('#stats');
+        box.textContent = '';
+        box.append(
+          statCard(unread, 'Unread messages', true),
+          statCard(state.messages.length, 'All messages'),
+          statCard(pending, 'Reviews to check', true),
+          statCard(published, 'Reviews on the site')
+        );
+
+        $('#cMessages').textContent = unread ? String(unread) : '';
+        $('#cReviews').textContent = pending ? String(pending) : '';
+      }
+
+      function renderFilters() {
+        var box = $('#filters');
+        box.textContent = '';
+
+        var defs = state.tab === 'messages'
+          ? [['all', 'All'], ['unread', 'Unread']]
+          : [['pending', 'Pending'], ['published', 'Published'], ['all', 'All']];
+
+        var key = state.tab === 'messages' ? 'mFilter' : 'rFilter';
+
+        defs.forEach(function (d) {
+          var c = h('button', { type: 'button', class: 'chip', text: d[1], 'aria-pressed': String(state[key] === d[0]) });
+          c.addEventListener('click', function () { state[key] = d[0]; state.editing = null; render(); });
+          box.append(c);
+        });
+      }
+
+      function renderList() {
+        var box = $('#list');
+        box.textContent = '';
+
+        var items;
+        if (state.tab === 'messages') {
+          items = state.messages.filter(function (m) { return state.mFilter === 'all' || !m.read; });
+          if (!items.length) {
+            box.append(h('p', { class: 'empty', text: state.mFilter === 'unread' ? 'No unread messages.' : 'No messages yet. New contact-form messages will appear here.' }));
+            return;
+          }
+          items.forEach(function (m) { box.append(messageCard(m)); });
+          return;
+        }
+
+        items = state.reviews.filter(function (r) {
+          if (state.rFilter === 'pending') return !r.approved;
+          if (state.rFilter === 'published') return isPublished(r);
+          return true;
+        });
+
+        if (!items.length) {
+          box.append(h('p', { class: 'empty', text: state.rFilter === 'pending' ? 'Nothing waiting for review.' : 'No reviews here.' }));
+          return;
+        }
+
+        items.forEach(function (r) { box.append(reviewCard(r)); });
+      }
+
+      function render() {
+        renderStats();
+
+        document.querySelectorAll('.tab').forEach(function (t) {
+          t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === state.tab));
+        });
+
+        renderFilters();
+        renderList();
+      }
+
+      document.querySelectorAll('.tab').forEach(function (t) {
+        t.addEventListener('click', function () {
+          state.tab = t.getAttribute('data-tab');
+          state.editing = null;
+          render();
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && state.editing) { state.editing = null; render(); }
+      });
+
+      /* =========================================================
+         START
+         A tab that is still logged in (same browser session) continues where it was.
+      ========================================================= */
+      (function start() {
+        var token = sessionStorage.getItem(TOKEN_KEY);
+        var exp = Number(sessionStorage.getItem(EXP_KEY));
+
+        if (token && exp > Date.now()) {
+          armExpiry(exp);
+          showApp();
+          loadAll();
+        } else {
+          sessionStorage.removeItem(TOKEN_KEY);
+          sessionStorage.removeItem(EXP_KEY);
+          $('#pw').focus();
+        }
+      })();
+
+    })();
+  </script>
+</body>
+
+</html>
