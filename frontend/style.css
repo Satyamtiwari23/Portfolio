@@ -1927,6 +1927,11 @@ footer {
     padding: 2rem 1.25rem;
   }
 
+  .hero-buttons {
+    position: relative;
+    z-index: 30;
+  }
+
   .project-card {
     height: auto;
   }
