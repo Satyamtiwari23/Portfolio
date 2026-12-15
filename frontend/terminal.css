@@ -9,6 +9,62 @@
   background: var(--bg-secondary);
 }
 
+/* ---------- terminal colour tokens ----------
+   light mode follows the site palette, dark mode keeps the classic look */
+.term-window {
+  --t-bg: var(--card-bg);
+  --t-fg: var(--text-secondary);
+  --t-border: var(--border-color);
+  --t-bar: var(--bg-secondary);
+  --t-bar-line: var(--border-color);
+  --t-title: var(--text-muted);
+  --t-strong: var(--text-primary);
+  --t-prompt: #15803d;
+  --t-key: var(--accent);
+  --t-dim: var(--text-muted);
+  --t-ok: #15803d;
+  --t-err: #dc2626;
+  --t-link: var(--accent);
+  --t-link-hover: var(--text-primary);
+  --t-caret: #15803d;
+  --t-scroll: rgba(12, 16, 32, 0.25);
+  --t-zoom: var(--text-muted);
+  --t-zoom-hover: var(--text-primary);
+  --t-chips-bg: var(--bg-secondary);
+  --t-chip-border: var(--border-color);
+  --t-chip-fg: var(--text-secondary);
+  --t-chip-hover-bg: var(--accent-soft);
+  --t-chip-hover-border: var(--accent-line);
+  --t-chip-hover-fg: var(--text-primary);
+}
+
+.dark .term-window {
+  --t-bg: #0b1220;
+  --t-fg: #cbd5e1;
+  --t-border: rgba(255, 255, 255, 0.08);
+  --t-bar: rgba(255, 255, 255, 0.04);
+  --t-bar-line: rgba(255, 255, 255, 0.06);
+  --t-title: #64748b;
+  --t-strong: #f8fafc;
+  --t-prompt: #4ade80;
+  --t-key: #60a5fa;
+  --t-dim: #64748b;
+  --t-ok: #4ade80;
+  --t-err: #f87171;
+  --t-link: #60a5fa;
+  --t-link-hover: #93c5fd;
+  --t-caret: #4ade80;
+  --t-scroll: rgba(255, 255, 255, 0.18);
+  --t-zoom: #94a3b8;
+  --t-zoom-hover: #fff;
+  --t-chips-bg: rgba(255, 255, 255, 0.02);
+  --t-chip-border: rgba(255, 255, 255, 0.14);
+  --t-chip-fg: #cbd5e1;
+  --t-chip-hover-bg: rgba(96, 165, 250, 0.14);
+  --t-chip-hover-border: rgba(96, 165, 250, 0.6);
+  --t-chip-hover-fg: #fff;
+}
+
 #terminal .section-header {
   margin-bottom: 2.5rem;
 }
@@ -22,13 +78,13 @@
 .term-window {
   max-width: 900px;
   margin: 0 auto;
-  background: #0b1220;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--t-bg);
+  border: 1px solid var(--t-border);
   border-radius: 12px;
   box-shadow: var(--shadow-2xl);
   overflow: hidden;
   font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: #cbd5e1;
+  color: var(--t-fg);
 }
 
 /* ---------- title bar ---------- */
@@ -37,8 +93,8 @@
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--t-bar);
+  border-bottom: 1px solid var(--t-bar-line);
 }
 
 .term-dots {
@@ -62,7 +118,7 @@
   flex: 1;
   text-align: center;
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--t-title);
 }
 
 /* ---------- body ---------- */
@@ -73,11 +129,11 @@
   font-size: 0.875rem;
   line-height: 1.65;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: var(--t-scroll) transparent;
 }
 
 .term-body::-webkit-scrollbar { width: 6px; }
-.term-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 20px; }
+.term-body::-webkit-scrollbar-thumb { background: var(--t-scroll); border-radius: 20px; }
 .term-body::-webkit-scrollbar-track { background: transparent; }
 
 .term-line {
@@ -99,27 +155,27 @@
   border: 0;
   outline: 0;
   padding: 0;
-  color: #f8fafc;
+  color: var(--t-strong);
   font: inherit;
-  caret-color: #4ade80;
+  caret-color: var(--t-caret);
   caret-shape: block;
 }
 
 /* ---------- colors inside the terminal ---------- */
-.t-prompt { color: #4ade80; white-space: nowrap; }
-.t-cmd    { color: #f8fafc; }
-.t-key    { color: #60a5fa; }
-.t-dim    { color: #64748b; }
-.t-ok     { color: #4ade80; }
-.t-err    { color: #f87171; }
+.t-prompt { color: var(--t-prompt); white-space: nowrap; }
+.t-cmd    { color: var(--t-strong); }
+.t-key    { color: var(--t-key); }
+.t-dim    { color: var(--t-dim); }
+.t-ok     { color: var(--t-ok); }
+.t-err    { color: var(--t-err); }
 
 .term-line a {
-  color: #60a5fa;
+  color: var(--t-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.term-line a:hover { color: #93c5fd; }
+.term-line a:hover { color: var(--t-link-hover); }
 
 /* ---------- quick-command chips ---------- */
 .term-chips {
@@ -127,8 +183,8 @@
   gap: 8px;
   padding: 12px 16px;
   overflow-x: auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid var(--t-bar-line);
+  background: var(--t-chips-bg);
   scrollbar-width: none;
 }
 
@@ -138,9 +194,9 @@
   flex: 0 0 auto;
   padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--t-chip-border);
   background: transparent;
-  color: #cbd5e1;
+  color: var(--t-chip-fg);
   font: inherit;
   font-size: 0.8rem;
   cursor: pointer;
@@ -148,9 +204,9 @@
 }
 
 .term-chip:hover {
-  background: rgba(96, 165, 250, 0.14);
-  border-color: rgba(96, 165, 250, 0.6);
-  color: #fff;
+  background: var(--t-chip-hover-bg);
+  border-color: var(--t-chip-hover-border);
+  color: var(--t-chip-hover-fg);
 }
 
 .term-chip:focus-visible,
@@ -193,12 +249,12 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #94a3b8;
+  color: var(--t-zoom);
   cursor: pointer;
   transition: color 0.2s;
 }
 
-.term-zoom:hover { color: #fff; }
+.term-zoom:hover { color: var(--t-zoom-hover); }
 .term-zoom:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
 
 .term-zoom .ic-collapse { display: none; }

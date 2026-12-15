@@ -1,0 +1,360 @@
+/* =========================================================
+   HERO LAB  ·  styles for the extra tabs on the hero code card
+   (guess() quiz and snake() game). Uses the site's CSS variables,
+   so light and dark mode follow your theme automatically.
+   Loaded by:  <link rel="stylesheet" href="frontend/hero-lab.css">
+   ========================================================= */
+
+.hl-pane {
+    --hl-ok: #15803d;
+    --hl-bad: #dc2626;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    height: 24rem;
+    padding: .85rem 1rem 1rem;
+    color: var(--text-secondary);
+    font-family: var(--mono)
+}
+
+html.dark .hl-pane {
+    --hl-ok: #4ade80;
+    --hl-bad: #f87171
+}
+
+.hl-pane[hidden] {
+    display: none
+}
+
+.hero-panel.hl-live {
+    translate: none !important
+}
+
+.hp-bar .hl-tab {
+    position: relative;
+    padding: .28rem .6rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: var(--text-muted);
+    font: 500 .78rem var(--mono);
+    cursor: pointer;
+    transition: color .2s, background .2s
+}
+
+.hp-bar .hl-tab:first-of-type {
+    margin-left: .4rem
+}
+
+.hp-bar .hl-tab:hover {
+    color: var(--text-primary)
+}
+
+.hp-bar .hl-tab[aria-selected="true"] {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+    color: var(--text-primary)
+}
+
+.hp-bar .hl-tab:focus-visible,
+.hl-pane button:focus-visible,
+.hl-pane a:focus-visible,
+.hl-canvas:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px
+}
+
+.hl-new {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: hlPulse 1.8s ease-in-out infinite
+}
+
+@keyframes hlPulse {
+    50% {
+        opacity: .25
+    }
+}
+
+.hl-top {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--text-muted)
+}
+
+.hl-top .hl-right {
+    margin-left: auto
+}
+
+.hl-top b {
+    color: var(--text-primary);
+    font-weight: 600
+}
+
+.hl-lang {
+    padding: .1rem .55rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    font-size: .66rem
+}
+
+.hl-q {
+    margin: 0;
+    font-size: .74rem;
+    color: var(--text-muted)
+}
+
+.hl-codebox {
+    margin: 0;
+    padding: .65rem .85rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    font: 500 .74rem/1.65 var(--mono);
+    white-space: pre;
+    overflow-x: auto;
+    color: var(--text-secondary);
+    scrollbar-width: thin
+}
+
+.hl-cm {
+    color: var(--text-muted);
+    font-style: italic
+}
+
+.hl-n {
+    color: var(--c-c)
+}
+
+.hl-opts {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem
+}
+
+.hl-opt {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    width: 100%;
+    padding: .48rem .7rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font: 500 .74rem var(--mono);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, opacity .2s
+}
+
+.hl-opt:hover:not(.is-lock) {
+    border-color: var(--text-muted)
+}
+
+.hl-opt kbd {
+    flex-shrink: 0;
+    min-width: 1.25rem;
+    padding: .05rem .3rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font: 500 .66rem var(--mono);
+    text-align: center
+}
+
+.hl-opt.is-lock {
+    cursor: default
+}
+
+.hl-opt.is-ok {
+    border-color: var(--hl-ok);
+    background: color-mix(in srgb, var(--hl-ok) 12%, transparent)
+}
+
+.hl-opt.is-bad {
+    border-color: var(--hl-bad);
+    background: color-mix(in srgb, var(--hl-bad) 12%, transparent)
+}
+
+.hl-opt.is-dim {
+    opacity: .45
+}
+
+.hl-fb {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    min-height: 2.9rem;
+    font-size: .72rem;
+    line-height: 1.5;
+    color: var(--text-muted)
+}
+
+.hl-fb p {
+    flex: 1;
+    margin: 0
+}
+
+.hl-fb .ok {
+    color: var(--hl-ok);
+    font-weight: 600
+}
+
+.hl-fb .bad {
+    color: var(--hl-bad);
+    font-weight: 600
+}
+
+.hl-btn {
+    flex-shrink: 0;
+    display: inline-block;
+    padding: .38rem .85rem;
+    border: 1px solid var(--text-primary);
+    border-radius: 6px;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    font: 600 .72rem var(--mono);
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity .2s, color .2s, border-color .2s
+}
+
+.hl-btn:hover {
+    opacity: .85
+}
+
+.hl-btn.is-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border-color: var(--border-color)
+}
+
+.hl-btn.is-ghost:hover {
+    color: var(--text-primary);
+    border-color: var(--text-muted);
+    opacity: 1
+}
+
+.hl-canvas {
+    display: block;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    cursor: pointer;
+    touch-action: none;
+    outline: 0
+}
+
+.hl-canvas:focus-visible {
+    border-color: var(--accent);
+    outline: 0
+}
+
+.hl-foot {
+    min-height: 2.9rem;
+    font-size: .72rem;
+    line-height: 1.55
+}
+
+.hl-msg {
+    color: var(--text-primary)
+}
+
+.hl-next {
+    color: var(--text-muted)
+}
+
+.hl-links {
+    display: flex;
+    gap: .5rem;
+    margin-top: .15rem
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .hl-new {
+        animation: none
+    }
+}
+
+/* =========================================================
+   PHONES + TABLETS
+   style.css hides the card below 1000px; here it is shown again,
+   stacked under the text. Selectors start with .hero so they win
+   over style.css no matter which file loads first.
+   ========================================================= */
+@media (max-width: 1000px) {
+    .hero .hero-content {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2rem;
+        /* the scroll-fade / drift from script.js would dim the card while you play */
+        opacity: 1 !important;
+        translate: none !important;
+    }
+
+    .hero .hero-text {
+        flex: 0 0 auto;
+    }
+
+    .hero .hero-panel {
+        display: block;
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 520px;
+        align-self: center;
+    }
+
+    .hl-pane {
+        height: 26rem;
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero .hero-panel .hp-bar {
+        padding: 0.6rem 0.75rem;
+        gap: 6px;
+    }
+
+    .hero .hero-panel .hp-bar i {
+        display: none;
+    }
+
+    /* the three dots make room for the tabs */
+    .hp-bar .hl-tab:first-of-type {
+        margin-left: 0;
+    }
+
+    .hl-pane {
+        padding: 0.75rem 0.8rem 0.9rem;
+    }
+}
+
+/* fingers need bigger targets than mouse pointers */
+@media (pointer: coarse) {
+    .hp-bar .hl-tab {
+        padding: 0.45rem 0.7rem;
+        white-space: nowrap;
+    }
+
+    .hl-opt {
+        padding: 0.7rem 0.75rem;
+    }
+
+    .hl-btn {
+        padding: 0.55rem 1rem;
+    }
+}
