@@ -3,8 +3,10 @@
 
 <head>
   <meta charset="UTF-8">
+  <!-- never let another site frame this page (GitHub Pages cannot send X-Frame-Options) -->
+  <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.self.location; } catch (e) { /* blocked: page stays hidden */ } }</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin</title>
+  <title>Admin console</title>
 
   <!-- private page: keep it out of search engines and caches -->
   <meta name="robots" content="noindex, nofollow, noarchive">
@@ -13,84 +15,218 @@
   <!-- The page may only talk to my own API and may not load anything from anywhere else.
        (If you ever test against a local backend, add its address to connect-src.) -->
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://portfolio-beryl-delta-52.vercel.app; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://portfolio-beryl-delta-52.vercel.app; base-uri 'none'; form-action 'none'">
 
   <link rel="icon" type="image/png" href="images/Logo.png">
 
   <style>
     :root {
+      --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
       --bg: #f7f8fb;
       --card: #ffffff;
       --card-2: #eff1f6;
+      --card-3: #e5e8f0;
       --text: #0c1020;
       --text-2: #39425a;
       --muted: #647089;
       --border: #dce0ea;
       --accent: #2f5bea;
       --accent-soft: rgba(47, 91, 234, 0.1);
+      --accent-line: rgba(47, 91, 234, 0.45);
+      --nav-bg: rgba(247, 248, 251, 0.78);
       --ok: #16a34a;
       --warn: #d97706;
       --bad: #dc2626;
+      --star: #f5b50a;
       --shadow: 0 10px 30px -14px rgb(12 16 32 / 0.25);
+      --shadow-lg: 0 24px 48px -16px rgb(12 16 32 / 0.3);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .dark {
       --bg: #0a0d14;
       --card: #0f141e;
-      --card-2: #171c28;
+      --card-2: #141a26;
+      --card-3: #1b2232;
       --text: #f2f4f8;
       --text-2: #c2c8d6;
       --muted: #8993a8;
       --border: #232b3c;
       --accent: #7da4ff;
       --accent-soft: rgba(125, 164, 255, 0.12);
+      --accent-line: rgba(125, 164, 255, 0.5);
+      --nav-bg: rgba(10, 13, 20, 0.78);
       --shadow: 0 10px 30px -14px rgb(0 0 0 / 0.7);
+      --shadow-lg: 0 24px 48px -16px rgb(0 0 0 / 0.8);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: light;
+      scroll-behavior: smooth;
+    }
+
+    html.dark {
+      color-scheme: dark;
+    }
 
     body {
       min-height: 100vh;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font-body);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s, color 0.35s;
     }
 
-    [hidden] { display: none !important; }
+    /* soft glow behind the content, same feeling as the portfolio hero */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 340px;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(60% 100% at 50% 0%, var(--accent-soft), transparent 70%);
+    }
 
-    .wrap { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    [hidden] {
+      display: none !important;
+    }
 
-    /* ---------- header ---------- */
-    .top {
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 6rem;
+    }
+
+    svg.ic {
+      width: 1em;
+      height: 1em;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ---------- sticky header ---------- */
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--nav-bg);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-in {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 1.75rem;
     }
 
-    .brand { display: flex; align-items: center; gap: 0.85rem; }
+    .progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      pointer-events: none;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, #60a5fa, #22c55e);
+      transition: transform 0.12s linear;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-width: 0;
+    }
 
     .logo {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       display: grid;
       place-items: center;
       border-radius: 50%;
       color: #fff;
-      font-weight: 700;
+      font: 700 1rem var(--font-display);
       background: linear-gradient(135deg, #1e40af, #0f172a);
       box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
     }
 
-    h1 { font-size: 1.25rem; letter-spacing: -0.01em; }
-    .sub { font-size: 0.82rem; color: var(--muted); }
+    h1 {
+      font: 700 1.15rem/1.2 var(--font-display);
+      letter-spacing: -0.01em;
+    }
 
-    .top-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .chip-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .chip-info.warn {
+      color: var(--warn);
+      border-color: rgba(217, 119, 6, 0.5);
+    }
+
+    .chip-info .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .chip-info.warn .dot {
+      background: var(--warn);
+    }
+
+    .chip-info.syncing .dot {
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      50% {
+        opacity: 0.25;
+      }
+    }
 
     /* ---------- buttons ---------- */
     .btn {
@@ -99,35 +235,93 @@
       justify-content: center;
       gap: 0.4rem;
       padding: 0.5rem 0.95rem;
-      border: 1px solid var(--border);
+      border: 1px solid var(--text);
       border-radius: 10px;
       background: var(--text);
       color: var(--bg);
-      font: 600 0.85rem inherit;
+      font: 600 0.85rem var(--font-body);
       text-decoration: none;
       cursor: pointer;
+      white-space: nowrap;
       transition: transform 0.25s var(--ease), border-color 0.2s, background-color 0.2s, color 0.2s, opacity 0.2s;
     }
 
-    .btn:hover { transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.55; cursor: progress; transform: none; }
+    .btn:hover {
+      transform: translateY(-1px);
+    }
 
-    .btn.ghost { background: transparent; color: var(--text); }
-    .btn.ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .btn:active {
+      transform: translateY(0);
+    }
 
-    .btn.good { background: var(--ok); border-color: var(--ok); color: #fff; }
-    .btn.danger { background: transparent; color: var(--bad); border-color: rgba(220, 38, 38, 0.45); }
-    .btn.danger:hover { background: rgba(220, 38, 38, 0.1); }
-    .btn.armed { background: var(--bad); color: #fff; border-color: var(--bad); }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: progress;
+      transform: none;
+    }
 
-    .btn.small { padding: 0.35rem 0.7rem; font-size: 0.78rem; border-radius: 8px; }
+    .btn.ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
 
-    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    .btn.ghost:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn.good {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+
+    .btn.danger {
+      background: transparent;
+      color: var(--bad);
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+
+    .btn.danger:hover {
+      background: rgba(220, 38, 38, 0.1);
+    }
+
+    .btn.solid-danger {
+      background: var(--bad);
+      border-color: var(--bad);
+      color: #fff;
+    }
+
+    .btn.small {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn.icon {
+      padding: 0.5rem;
+      width: 2.2rem;
+      height: 2.2rem;
+    }
+
+    .btn.icon.small {
+      width: 1.9rem;
+      height: 1.9rem;
+      padding: 0.3rem;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    /* ---------- login ---------- */
+    /* ---------- cards + login ---------- */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -135,23 +329,55 @@
       box-shadow: var(--shadow);
     }
 
-    .login { max-width: 400px; margin: 12vh auto 0; padding: 1.75rem; }
-    .login h2 { font-size: 1.15rem; margin-bottom: 0.25rem; }
-    .login p.hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.1rem; }
+    .login {
+      max-width: 400px;
+      margin: 14vh auto 0;
+      padding: 1.9rem;
+      animation: rise 0.6s var(--ease);
+    }
 
-    .field { position: relative; }
+    .login h2 {
+      font: 700 1.2rem var(--font-display);
+      margin-bottom: 0.25rem;
+    }
 
-    input[type="password"], input[type="text"], textarea {
+    .login p.hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .field {
+      position: relative;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    input[type="search"],
+    textarea,
+    select {
       width: 100%;
-      padding: 0.7rem 0.85rem;
+      padding: 0.65rem 0.85rem;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg);
       color: var(--text);
       font: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .field input { padding-right: 4.2rem; }
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      outline: 0;
+    }
+
+    .field input {
+      padding-right: 4.2rem;
+    }
 
     .peek {
       position: absolute;
@@ -167,47 +393,119 @@
       cursor: pointer;
     }
 
-    .login .btn { width: 100%; margin-top: 0.9rem; padding: 0.7rem; }
-
-    .error { min-height: 1.3em; margin-top: 0.7rem; font-size: 0.85rem; color: var(--bad); }
-
-    /* ---------- stats + tabs ---------- */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 0.75rem;
-      margin-bottom: 1.4rem;
+    .login .btn {
+      width: 100%;
+      margin-top: 0.9rem;
+      padding: 0.7rem;
     }
 
-    .stat { padding: 0.9rem 1rem; }
-    .stat b { display: block; font-size: 1.5rem; line-height: 1.1; }
-    .stat span { font-size: 0.78rem; color: var(--muted); }
-    .stat.hot b { color: var(--accent); }
+    .error {
+      min-height: 1.3em;
+      margin-top: 0.7rem;
+      font-size: 0.85rem;
+      color: var(--bad);
+    }
 
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* ---------- stats ---------- */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin: 1.5rem 0 1.4rem;
+    }
+
+    .stat {
+      position: relative;
+      padding: 1rem 1.1rem;
+      overflow: hidden;
+      animation: rise 0.55s var(--ease) backwards;
+      animation-delay: calc(var(--i, 0) * 60ms);
+      transition: transform 0.3s var(--ease), border-color 0.3s;
+    }
+
+    .stat:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-line);
+    }
+
+    .stat b {
+      display: block;
+      font: 700 1.7rem/1.1 var(--font-display);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat .ic {
+      position: absolute;
+      top: 0.9rem;
+      right: 0.9rem;
+      font-size: 1.1rem;
+      color: var(--muted);
+      opacity: 0.6;
+    }
+
+    .stat.hot b {
+      color: var(--accent);
+    }
+
+    /* ---------- tabs ---------- */
     .tabs {
       display: flex;
-      gap: 0.35rem;
-      margin-bottom: 0.9rem;
+      gap: 0.3rem;
+      margin-bottom: 1rem;
       border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .tab {
-      padding: 0.6rem 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1rem;
       border: 0;
       border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
       background: none;
       color: var(--muted);
-      font: 600 0.92rem inherit;
+      font: 600 0.92rem var(--font-body);
       cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s;
     }
 
-    .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .tab:hover {
+      color: var(--text);
+    }
+
+    .tab[aria-selected="true"] {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
 
     .count {
-      display: inline-block;
       min-width: 1.4rem;
-      margin-left: 0.3rem;
-      padding: 0.05rem 0.4rem;
+      padding: 0.05rem 0.45rem;
       border-radius: 999px;
       background: var(--accent);
       color: #fff;
@@ -215,21 +513,146 @@
       text-align: center;
     }
 
-    .count:empty { display: none; }
+    .count.soft {
+      background: var(--card-3);
+      color: var(--text-2);
+    }
 
-    .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .count:empty {
+      display: none;
+    }
+
+    /* ---------- toolbar ---------- */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar .search {
+      position: relative;
+      flex: 1 1 220px;
+      min-width: 180px;
+    }
+
+    .toolbar .search input {
+      padding-left: 2.1rem;
+    }
+
+    .toolbar .search .ic {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .toolbar select {
+      width: auto;
+      padding-right: 1.6rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
 
     .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
       padding: 0.3rem 0.8rem;
       border: 1px solid var(--border);
       border-radius: 999px;
       background: transparent;
       color: var(--text-2);
-      font: 500 0.8rem inherit;
+      font: 500 0.8rem var(--font-body);
       cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
     }
 
-    .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+    .chip:hover {
+      border-color: var(--accent-line);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .chip small {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- rating summary ---------- */
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.5rem 2.5rem;
+      padding: 1.1rem 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .summary .big {
+      font: 700 2.4rem/1 var(--font-display);
+    }
+
+    .summary .big small {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .summary .stars {
+      font-size: 1.05rem;
+    }
+
+    .dist {
+      flex: 1 1 260px;
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .dist-row {
+      display: grid;
+      grid-template-columns: 1.4rem 1fr 2rem;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .dist-row i {
+      display: block;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--card-3);
+      overflow: hidden;
+    }
+
+    .dist-row i b {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #60a5fa, #22c55e);
+      transition: width 0.8s var(--ease);
+    }
+
+    .dist-row em {
+      font-style: normal;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
 
     /* ---------- list items ---------- */
     .item {
@@ -239,16 +662,24 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      animation: in 0.35s var(--ease);
+      animation: rise 0.4s var(--ease) backwards;
+      animation-delay: calc(var(--i, 0) * 35ms);
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s var(--ease);
     }
 
-    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .item:hover {
+      border-color: var(--accent-line);
+      box-shadow: var(--shadow);
+    }
 
-    .item.unread { border-color: var(--accent); }
+    .item.unread {
+      border-color: var(--accent);
+    }
+
     .item.unread::before {
       content: "";
       position: absolute;
-      top: 1.25rem;
+      top: 1.35rem;
       left: -5px;
       width: 9px;
       height: 9px;
@@ -256,23 +687,112 @@
       background: var(--accent);
     }
 
-    .item-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.6rem; }
-    .item-head h3 { font-size: 1rem; }
-    .item-head a, .meta { font-size: 0.82rem; color: var(--muted); }
-    .item-head a { color: var(--accent); text-decoration: none; word-break: break-all; }
-    .item-head a:hover { text-decoration: underline; }
+    .item.selected {
+      border-color: var(--accent);
+      background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card);
+    }
 
-    time { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+    .item-main {
+      display: flex;
+      gap: 0.85rem;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #fff;
+      font: 700 0.85rem var(--font-display);
+    }
+
+    .pick {
+      width: 18px;
+      height: 18px;
+      margin-top: 0.55rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .item-head h3 {
+      font: 600 1rem var(--font-display);
+    }
+
+    .item-head a,
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .item-head a {
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .item-head a:hover {
+      text-decoration: underline;
+    }
+
+    time {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
 
     .body {
       margin: 0.4rem 0 0.9rem;
       color: var(--text-2);
       white-space: pre-wrap;
       word-break: break-word;
+      font-size: 0.93rem;
     }
 
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin-bottom: 0.4rem; }
-    .stars { color: #f5b50a; letter-spacing: 1px; }
+    .body.clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .more {
+      margin: -0.5rem 0 0.8rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font: 600 0.8rem var(--font-body);
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .stars {
+      color: var(--star);
+      letter-spacing: 1px;
+    }
 
     .pill {
       padding: 0.1rem 0.6rem;
@@ -283,21 +803,491 @@
       color: var(--muted);
     }
 
-    .pill.ok { color: var(--ok); border-color: rgba(22, 163, 74, 0.5); background: rgba(22, 163, 74, 0.1); }
-    .pill.warn { color: var(--warn); border-color: rgba(217, 119, 6, 0.5); background: rgba(217, 119, 6, 0.1); }
+    .pill.ok {
+      color: var(--ok);
+      border-color: rgba(22, 163, 74, 0.5);
+      background: rgba(22, 163, 74, 0.1);
+    }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .pill.warn {
+      color: var(--warn);
+      border-color: rgba(217, 119, 6, 0.5);
+      background: rgba(217, 119, 6, 0.1);
+    }
 
-    .edit label { display: block; margin: 0.6rem 0 0.25rem; font-size: 0.78rem; color: var(--muted); }
-    .edit textarea { min-height: 110px; resize: vertical; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
 
-    .empty { padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
+    .edit label {
+      display: block;
+      margin: 0.7rem 0 0.25rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
 
-    /* ---------- toast ---------- */
+    .edit textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0 0.8rem;
+    }
+
+    .counter {
+      margin-top: 0.25rem;
+      text-align: right;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .rate-pick {
+      display: flex;
+      gap: 0.2rem;
+    }
+
+    .rate-pick button {
+      border: 0;
+      background: none;
+      padding: 0.1rem;
+      font-size: 1.5rem;
+      line-height: 1;
+      color: var(--card-3);
+      cursor: pointer;
+      transition: transform 0.15s, color 0.15s;
+    }
+
+    .rate-pick button.on {
+      color: var(--star);
+    }
+
+    .rate-pick button:hover {
+      transform: scale(1.18);
+    }
+
+    .empty {
+      padding: 3rem 1rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty .ic {
+      font-size: 2rem;
+      opacity: 0.5;
+      margin-bottom: 0.5rem;
+    }
+
+    /* skeleton loading */
+    .skel {
+      height: 110px;
+      margin-bottom: 0.8rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(100deg, var(--card) 30%, var(--card-2) 50%, var(--card) 70%) 0 0 / 300% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    @keyframes shimmer {
+      to {
+        background-position: -300% 0;
+      }
+    }
+
+    /* ---------- bulk bar ---------- */
+    .bulk {
+      position: fixed;
+      left: 50%;
+      bottom: 1.2rem;
+      z-index: 60;
+      transform: translate(-50%, 0);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      max-width: calc(100vw - 1.5rem);
+      padding: 0.6rem 0.8rem;
+      background: var(--card);
+      border: 1px solid var(--accent-line);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      animation: bulkIn 0.35s var(--ease);
+    }
+
+    @keyframes bulkIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    .bulk .n {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0 0.4rem;
+    }
+
+    /* ---------- resumes ---------- */
+    .drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 1.8rem 1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.25s, background-color 0.25s, transform 0.25s var(--ease);
+    }
+
+    .drop:hover,
+    .drop.over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .drop.over {
+      transform: scale(1.01);
+    }
+
+    .drop .ic {
+      font-size: 1.7rem;
+      color: var(--accent);
+    }
+
+    .drop strong {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .drop small {
+      font-size: 0.78rem;
+    }
+
+    .upform {
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 1rem;
+      animation: rise 0.35s var(--ease);
+    }
+
+    .upform .file {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.8rem;
+      font-size: 0.88rem;
+    }
+
+    .upform .file span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .upform label {
+      display: block;
+      margin: 0 0 0.25rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .meter {
+      height: 6px;
+      margin-top: 0.8rem;
+      border-radius: 99px;
+      background: var(--card-3);
+      overflow: hidden;
+    }
+
+    .meter b {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #60a5fa, #22c55e);
+      transition: width 0.2s;
+    }
+
+    .res {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .res-icon {
+      width: 44px;
+      height: 54px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--bad);
+      font: 700 0.7rem var(--font-display);
+      letter-spacing: 0.04em;
+    }
+
+    .res-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .res-info h3 {
+      font: 600 1rem var(--font-display);
+      overflow-wrap: anywhere;
+    }
+
+    .res-info .meta {
+      margin-top: 0.1rem;
+    }
+
+    .res-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.4rem;
+    }
+
+    .res-rename {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .res-rename input {
+      padding: 0.4rem 0.6rem;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--text-2);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      cursor: pointer;
+    }
+
+    .switch i {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      border-radius: 99px;
+      background: var(--card-3);
+      transition: background-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .switch i::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+      transition: transform 0.25s var(--ease);
+    }
+
+    .switch input:checked+i {
+      background: var(--ok);
+    }
+
+    .switch input:checked+i::after {
+      transform: translateX(14px);
+    }
+
+    .switch input:focus-visible+i {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .note {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ---------- locked sections + one-time code ---------- */
+    .lockpanel {
+      max-width: 460px;
+      margin: 1.5rem auto;
+      padding: 2rem 1.6rem;
+      text-align: center;
+      animation: rise 0.45s var(--ease);
+    }
+
+    .lockpanel h2 {
+      font: 700 1.25rem var(--font-display);
+      margin: 0.6rem 0 0.35rem;
+    }
+
+    .lockpanel>.meta {
+      margin-bottom: 1.2rem;
+      line-height: 1.5;
+    }
+
+    .lock-ic {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.5rem;
+    }
+
+    .otp {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .otp-row {
+      display: flex;
+      gap: 0.5rem;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .otp-input {
+      width: 11rem !important;
+      text-align: center;
+      font: 700 1.35rem ui-monospace, Menlo, Consolas, monospace !important;
+      letter-spacing: 0.45em;
+      padding-left: 0.9rem !important;
+    }
+
+    .otp-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 34ch;
+    }
+
+    .otp-more {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .otp .error {
+      margin: 0;
+      min-height: 0;
+    }
+
+    .modal.wide {
+      width: min(440px, 100%);
+      text-align: center;
+    }
+
+    .modal.wide p {
+      margin-bottom: 1rem;
+    }
+
+    .unlockbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      padding: 0.5rem 0.8rem;
+      border: 1px solid rgba(22, 163, 74, 0.4);
+      border-radius: 10px;
+      background: rgba(22, 163, 74, 0.08);
+      font-size: 0.82rem;
+      color: var(--text-2);
+    }
+
+    .unlockbar .ic {
+      color: var(--ok);
+    }
+
+    .unlockbar b {
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .unlockbar .btn {
+      margin-left: auto;
+    }
+
+    .lockdot {
+      font-size: 0.72rem;
+    }
+
+    /* ---------- modal + toast ---------- */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(2, 6, 23, 0.6);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+      animation: fade 0.2s;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+      }
+    }
+
+    .modal {
+      width: min(400px, 100%);
+      padding: 1.5rem;
+      animation: rise 0.3s var(--ease);
+    }
+
+    .modal h3 {
+      font: 700 1.1rem var(--font-display);
+      margin-bottom: 0.4rem;
+    }
+
+    .modal p {
+      font-size: 0.9rem;
+      color: var(--text-2);
+      margin-bottom: 1.2rem;
+      overflow-wrap: anywhere;
+    }
+
+    .modal .actions {
+      justify-content: flex-end;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
       bottom: 1.4rem;
+      z-index: 300;
       transform: translate(-50%, 20px);
       max-width: 90vw;
       padding: 0.65rem 1rem;
@@ -310,20 +1300,72 @@
       transition: opacity 0.25s, transform 0.3s var(--ease);
     }
 
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-    .toast.error { background: var(--bad); color: #fff; }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast.error {
+      background: var(--bad);
+      color: #fff;
+    }
+
+    .foot {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    kbd {
+      padding: 0.05rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--card-2);
+      font: 500 0.72rem ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    @media (max-width: 640px) {
+      .bar-in {
+        padding: 0.6rem 0.9rem;
+      }
+
+      .sub,
+      .hide-sm {
+        display: none;
+      }
+
+      .res {
+        flex-wrap: wrap;
+      }
+
+      .res-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .toast {
+        bottom: 5.5rem;
+      }
+    }
 
     @media (prefers-reduced-motion: reduce) {
-      .item { animation: none; }
-      .btn:hover { transform: none; }
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
 
 <body>
-  <main class="wrap">
 
-    <header class="top">
+  <header class="bar">
+    <div class="bar-in">
       <div class="brand">
         <div class="logo" aria-hidden="true">S</div>
         <div>
@@ -332,12 +1374,24 @@
         </div>
       </div>
 
-      <div class="top-actions" id="topActions" hidden>
-        <button class="btn ghost" id="refreshBtn" type="button">Refresh</button>
-        <a class="btn ghost" href="../index.html">View site</a>
-        <button class="btn" id="logoutBtn" type="button">Log out</button>
+      <div class="top-actions">
+        <span class="chip-info hide-sm" id="syncChip" hidden><i class="dot"></i><span id="syncText">Synced</span></span>
+        <span class="chip-info" id="sessionChip" hidden title="Time left in this login">Session <span
+            id="sessionLeft">--:--</span></span>
+        <button class="btn ghost icon" id="themeBtn" type="button" aria-label="Switch light / dark theme"
+          title="Switch theme"></button>
+        <span id="topActions" class="top-actions" hidden>
+          <button class="btn ghost icon hide-sm" id="refreshBtn" type="button" aria-label="Refresh"
+            title="Refresh (R)"></button>
+          <a class="btn ghost hide-sm" href="../index.html">View site</a>
+          <button class="btn" id="logoutBtn" type="button">Log out</button>
+        </span>
       </div>
-    </header>
+    </div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+  </header>
+
+  <main class="wrap">
 
     <!-- LOGIN -->
     <section class="card login" id="loginView">
@@ -345,6 +1399,8 @@
       <p class="hint">Enter the admin password to continue.</p>
 
       <form id="loginForm" autocomplete="off">
+        <input type="text" name="username" value="admin" autocomplete="username" hidden aria-hidden="true"
+          tabindex="-1">
         <div class="field">
           <input type="password" id="pw" required maxlength="200" placeholder="Password" aria-label="Admin password"
             autocomplete="current-password">
@@ -359,15 +1415,16 @@
     <section id="appView" hidden>
       <div class="stats" id="stats"></div>
 
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" id="tabMessages" data-tab="messages" aria-selected="true">Messages<span
-            class="count" id="cMessages"></span></button>
-        <button class="tab" role="tab" id="tabReviews" data-tab="reviews" aria-selected="false">Reviews<span
-            class="count" id="cReviews"></span></button>
-      </div>
+      <div class="tabs" role="tablist" id="tabs"></div>
 
-      <div class="filters" id="filters"></div>
+      <div id="unlockBox"></div>
+      <div id="toolbarBox"></div>
       <div id="list"></div>
+
+      <p class="foot hide-sm">
+        Shortcuts: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch tab · <kbd>/</kbd> search · <kbd>R</kbd> refresh ·
+        <kbd>Esc</kbd> cancel
+      </p>
     </section>
 
   </main>
@@ -382,26 +1439,90 @@
          CONFIG
       ========================================================= */
       var API = 'https://portfolio-beryl-delta-52.vercel.app';
-      var TOKEN_KEY = 'adm.token';
-      var EXP_KEY = 'adm.exp';
-
-      // same light / dark choice as the portfolio
-      try {
-        document.documentElement.classList.toggle('dark', (localStorage.getItem('theme') || 'dark') === 'dark');
-      } catch (e) { /* storage blocked: stay dark */ }
+      var IDLE_MS = 10 * 60 * 1000;        // no clicks or keys for this long = signed out
+      var AUTO_REFRESH_MS = 60 * 1000;     // quiet background refresh while the tab is open
+      var MAX_BYTES = 3 * 1000 * 1000;     // must match the backend limit
+      var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       var $ = function (sel) { return document.querySelector(sel); };
 
-      var state = {
-        messages: [],
-        reviews: [],
-        tab: 'messages',
-        mFilter: 'all',       // all | unread
-        rFilter: 'pending',   // pending | published | all
-        editing: null         // id of the review being edited
+      /* ---------- theme (same key as the portfolio) ---------- */
+      function isDark() { return document.documentElement.classList.contains('dark'); }
+
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* storage blocked */ }
+        $('#themeBtn').textContent = '';
+        $('#themeBtn').append(icon(dark ? 'sun' : 'moon'));
+      }
+
+      /* =========================================================
+         ICONS (static strings only, never server data)
+      ========================================================= */
+      var ICONS = {
+        mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+        star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+        file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+        moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+        refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
+        search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+        upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+        download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+        external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/>',
+        trash: '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/>',
+        edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+        up: '<path d="m6 15 6-6 6 6"/>',
+        down: '<path d="m6 9 6 6 6-6"/>',
+        inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+        check: '<path d="m5 12 5 5 9-10"/>',
+        lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-1.5"/>'
       };
 
-      var expiryTimer = null;
+      function icon(name) {
+        var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('class', 'ic');
+        s.setAttribute('viewBox', '0 0 24 24');
+        s.setAttribute('aria-hidden', 'true');
+        s.innerHTML = ICONS[name] || '';
+        return s;
+      }
+
+      /* =========================================================
+         STATE
+      ========================================================= */
+      var state = {
+        messages: [], reviews: [], resumes: [], resumesError: '',
+        tab: 'messages',
+        loadedS: {},         // which sections have their data loaded
+        unlock: {},          // section -> { token, exp }  (memory only)
+        maskedEmail: '',
+        mFilter: 'all', mQuery: '',
+        rFilter: 'all', rQuery: '', rSort: 'new',
+        editing: null,       // id of the review being edited
+        renaming: null,      // id of the resume being renamed
+        expanded: {},        // message / review ids with the full text open
+        selM: {}, selR: {},  // selected ids
+        pendingFile: null,   // file chosen for upload
+        uploading: false,
+        lastSync: null
+      };
+
+      var TABS = [
+        { id: 'messages', label: 'Messages', key: '1' },
+        { id: 'reviews', label: 'Reviews', key: '2' },
+        { id: 'resumes', label: 'Resumes', key: '3' }
+      ];
+
+      // The login token lives ONLY in this variable: never in sessionStorage / localStorage / cookies.
+      // Leaving the page, reloading it, or restoring it with the back button always means a new login.
+      var token = '';
+      var lastActive = Date.now();
+
+      var expiryTimer = null, sessionTick = null, refreshTimer = null;
+      var expAt = 0;
+      var toolbarRefs = {};
 
       /* =========================================================
          TINY DOM HELPER
@@ -419,6 +1540,7 @@
             if (v == null || v === false) return;
             if (k === 'class') el.className = v;
             else if (k === 'text') el.textContent = v;
+            else if (k === 'style') el.setAttribute('style', v);
             else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
             else el.setAttribute(k, v === true ? '' : v);
           });
@@ -438,7 +1560,40 @@
         return isNaN(d) ? '' : d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
       }
 
+      function ago(iso) {
+        var d = new Date(iso);
+        if (isNaN(d)) return '';
+        var s = Math.round((Date.now() - d.getTime()) / 1000);
+        if (s < 45) return 'just now';
+        var m = Math.round(s / 60);
+        if (m < 60) return m + ' min ago';
+        var hr = Math.round(m / 60);
+        if (hr < 24) return hr + ' h ago';
+        var day = Math.round(hr / 24);
+        if (day < 30) return day + (day === 1 ? ' day ago' : ' days ago');
+        return d.toLocaleDateString([], { dateStyle: 'medium' });
+      }
+
+      function timeEl(iso) { return h('time', { datetime: iso || '', title: fmtDate(iso), text: ago(iso) }); }
+
+      function fmtSize(b) {
+        b = Number(b) || 0;
+        if (b < 1024) return b + ' B';
+        if (b < 1024 * 1024) return Math.round(b / 1024) + ' KB';
+        return (b / 1024 / 1024).toFixed(2) + ' MB';
+      }
+
       var EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+
+      var COLORS = ['#2f5bea', '#7c3aed', '#0891b2', '#059669', '#d97706', '#db2777', '#4f46e5', '#0d9488'];
+
+      function avatar(name) {
+        var s = String(name || '?').trim();
+        var sum = 0;
+        for (var i = 0; i < s.length; i++) sum += s.charCodeAt(i);
+        var initials = s.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase() || '?';
+        return h('div', { class: 'avatar', 'aria-hidden': 'true', style: 'background:' + COLORS[sum % COLORS.length], text: initials });
+      }
 
       function toast(text, kind) {
         var t = $('#toast');
@@ -448,14 +1603,28 @@
         toast._t = setTimeout(function () { t.className = 'toast'; }, 2800);
       }
 
+      function count(obj) { return Object.keys(obj).length; }
+
       /* =========================================================
          API
       ========================================================= */
+      // Admin data routes are gated: if the section is locked, the e-mail code dialog opens first
       function api(path, opts) {
         opts = opts || {};
-        var token = sessionStorage.getItem(TOKEN_KEY);
+        var sec = sectionOf(path);
+
+        if (sec && !isUnlocked(sec)) {
+          if (opts.silent) return Promise.reject(new Error('locked'));
+          return ensureUnlock(sec, opts.intent || 'open', opts.label || '').then(function () { return send(path, opts, sec); });
+        }
+
+        return send(path, opts, sec);
+      }
+
+      function send(path, opts, sec) {
         var headers = { 'Content-Type': 'application/json' };
         if (token) headers.Authorization = 'Bearer ' + token;
+        if (sec && state.unlock[sec]) headers['X-Unlock'] = state.unlock[sec].token;
 
         return fetch(API + path, {
           method: opts.method || 'GET',
@@ -464,10 +1633,16 @@
           cache: 'no-store',
           referrerPolicy: 'no-referrer'
         }).then(function (res) {
+          if (opts.blob && res.ok) return res.blob();
+
           return res.json().catch(function () { return null; }).then(function (data) {
             if (res.status === 401 && token) {
               logout('Session expired. Please log in again.');
               throw new Error('unauthorized');
+            }
+            if (res.status === 403 && data && data.code === 'locked') {
+              if (sec) expireSection(sec);
+              throw new Error('locked');
             }
             if (!res.ok) throw new Error((data && data.message) || 'Request failed (' + res.status + ')');
             return data;
@@ -475,8 +1650,36 @@
         });
       }
 
+      // upload with a progress bar (fetch cannot report upload progress)
+      function uploadResume(body, onProgress) {
+        return new Promise(function (resolve, reject) {
+          var x = new XMLHttpRequest();
+          x.open('POST', API + '/api/admin/resumes');
+          x.setRequestHeader('Content-Type', 'application/json');
+          x.setRequestHeader('Authorization', 'Bearer ' + token);
+          if (state.unlock.resumes) x.setRequestHeader('X-Unlock', state.unlock.resumes.token);
+
+          x.upload.onprogress = function (e) { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+          x.onerror = function () { reject(new Error('Network error. Try again.')); };
+          x.ontimeout = function () { reject(new Error('Upload timed out. Try again.')); };
+          x.timeout = 60000;
+
+          x.onload = function () {
+            var data = null;
+            try { data = JSON.parse(x.responseText); } catch (e) { /* not JSON */ }
+
+            if (x.status === 403 && data && data.code === 'locked') { expireSection('resumes'); return reject(new Error('locked')); }
+            if (x.status === 401) { logout('Session expired. Please log in again.'); return reject(new Error('unauthorized')); }
+            if (x.status < 200 || x.status >= 300) return reject(new Error((data && data.message) || 'Upload failed (' + x.status + ')'));
+            resolve(data);
+          };
+
+          x.send(JSON.stringify(body));
+        });
+      }
+
       /* =========================================================
-         LOGIN / LOGOUT
+         LOGIN / LOGOUT / SESSION
       ========================================================= */
       function setLoginError(text) { $('#loginError').textContent = text || ''; }
 
@@ -484,30 +1687,75 @@
         $('#loginView').hidden = true;
         $('#appView').hidden = false;
         $('#topActions').hidden = false;
+        $('#sessionChip').hidden = false;
+        $('#syncChip').hidden = false;
+      }
+
+      // Tell the server this login is over, so even a copied token stops working.
+      // no-cors + keepalive + plain text: the one request type that still gets sent while the page is closing.
+      function revokeOnServer() {
+        if (!token) return;
+        try {
+          fetch(API + '/api/admin/logout', {
+            method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit',
+            referrerPolicy: 'no-referrer', body: token
+          }).catch(function () { });
+        } catch (e) { /* nothing more we can do */ }
       }
 
       function logout(message) {
-        sessionStorage.removeItem(TOKEN_KEY);
-        sessionStorage.removeItem(EXP_KEY);
+        revokeOnServer();
+        token = '';
         clearTimeout(expiryTimer);
+        clearInterval(sessionTick);
+        clearInterval(refreshTimer);
 
-        state.messages = [];
-        state.reviews = [];
-        state.editing = null;
+        state.messages = []; state.reviews = []; state.resumes = [];
+        state.editing = null; state.renaming = null; state.pendingFile = null; state.resumesError = '';
+        state.selM = {}; state.selR = {}; state.loadedS = {}; state.unlock = {};
+        cancelAllUnlocks();
+        $('#unlockBox').textContent = '';
 
         $('#appView').hidden = true;
         $('#topActions').hidden = true;
+        $('#sessionChip').hidden = true;
+        $('#syncChip').hidden = true;
         $('#loginView').hidden = false;
         $('#list').textContent = '';
+        $('#toolbarBox').textContent = '';
+        toolbarRefs = {};
+        renderBulk();
         $('#pw').value = '';
         setLoginError(message || '');
       }
 
-      function armExpiry(expMs) {
+      function armSession(expMs) {
+        expAt = expMs;
         clearTimeout(expiryTimer);
+        clearInterval(sessionTick);
+
         var left = expMs - Date.now();
         if (left <= 0) { logout('Session expired. Please log in again.'); return; }
+
         expiryTimer = setTimeout(function () { logout('Session expired. Please log in again.'); }, left);
+        sessionTick = setInterval(updateSessionChip, 1000);
+        updateSessionChip();
+
+        clearInterval(refreshTimer);
+        refreshTimer = setInterval(function () {
+          if (!document.hidden && !state.editing && !state.pendingFile && !state.renaming) loadAll(false, true);
+        }, AUTO_REFRESH_MS);
+      }
+
+      function updateSessionChip() {
+        if (token && Date.now() - lastActive > IDLE_MS) { logout('Signed out after 10 minutes of inactivity.'); return; }
+        var s = Math.max(0, Math.round((expAt - Date.now()) / 1000));
+        var mm = String(Math.floor(s / 60)).padStart(2, '0');
+        var ss = String(s % 60).padStart(2, '0');
+        $('#sessionLeft').textContent = mm + ':' + ss;
+        $('#sessionChip').classList.toggle('warn', s <= 300);
+        $('#syncText').textContent = state.lastSync ? 'Synced ' + ago(state.lastSync) : 'Waiting';
+        tickUnlock();
       }
 
       $('#loginForm').addEventListener('submit', function (e) {
@@ -522,11 +1770,12 @@
         api('/api/admin/login', { method: 'POST', body: { password: pw } })
           .then(function (data) {
             var exp = Date.now() + (data.expiresInMs || 30 * 60 * 1000);
-            sessionStorage.setItem(TOKEN_KEY, data.token);
-            sessionStorage.setItem(EXP_KEY, String(exp));
+            token = data.token;
+            lastActive = Date.now();
             $('#pw').value = '';
-            armExpiry(exp);
+            armSession(exp);
             showApp();
+            renderAll();
             return loadAll();
           })
           .catch(function (err) {
@@ -547,62 +1796,354 @@
 
       $('#logoutBtn').addEventListener('click', function () { logout('You are logged out.'); });
       $('#refreshBtn').addEventListener('click', function () { loadAll(true); });
+      $('#refreshBtn').append(icon('refresh'));
+      $('#themeBtn').addEventListener('click', function () { applyTheme(!isDark()); });
+
+      /* =========================================================
+         SECTION LOCKS
+         Messages, Reviews and Resumes each open only with a one-time code
+         e-mailed to the owner (with the device + place that asked for it).
+         An unlock lasts 10 minutes, then the section's data is wiped from
+         this page and it locks again.
+      ========================================================= */
+      var SECTION_NAMES = { messages: 'Messages', reviews: 'Reviews', resumes: 'Resumes' };
+
+      var INTENT_TEXT = {
+        messages: { open: 'Open and read messages', read: 'Mark a message as read / unread', delete: 'Delete a message', bulk: 'Run a bulk action on messages' },
+        reviews: { open: 'Open and read reviews', publish: 'Publish a review on the website', unpublish: 'Remove a review from the website', verify: "Change a review's verified status", edit: 'Edit a review', delete: 'Delete a review', bulk: 'Run a bulk action on reviews' },
+        resumes: { open: 'Open the resume files', upload: 'Upload a resume', rename: 'Rename a resume', visibility: 'Show or hide a resume on the website', reorder: 'Change the order of resumes', download: 'Download a resume', delete: 'Delete a resume' }
+      };
+
+      var unlockTimers = {};
+      var unlockCancel = {};
+      var pendingUnlock = {};
+
+      function isQuiet(err) { return ['unauthorized', 'cancelled', 'locked'].indexOf(err && err.message) !== -1; }
+
+      function sectionOf(path) {
+        var m = /^\/api\/admin\/(messages|reviews|resumes)(\/|$)/.exec(path);
+        return m ? m[1] : null;
+      }
+
+      function isUnlocked(sec) {
+        var u = state.unlock[sec];
+        return !!(u && u.exp - Date.now() > 1500);
+      }
+
+      function setUnlock(sec, tokenValue, ms) {
+        state.unlock[sec] = { token: tokenValue, exp: Date.now() + ms };
+        clearTimeout(unlockTimers[sec]);
+        unlockTimers[sec] = setTimeout(function () { expireSection(sec); }, ms);
+      }
+
+      function wipeSection(sec) {
+        if (sec === 'messages') { state.messages = []; state.selM = {}; }
+        if (sec === 'reviews') { state.reviews = []; state.selR = {}; state.editing = null; }
+        if (sec === 'resumes') { state.resumes = []; state.pendingFile = null; state.renaming = null; state.resumesError = ''; }
+        delete state.loadedS[sec];
+      }
+
+      function expireSection(sec) {
+        clearTimeout(unlockTimers[sec]);
+        var was = !!state.unlock[sec];
+        delete state.unlock[sec];
+        wipeSection(sec);
+        if (unlockCancel[sec]) unlockCancel[sec]();
+        if ($('#appView').hidden) return;
+        renderAll(false, true);
+        if (was) toast(SECTION_NAMES[sec] + ' locked');
+      }
+
+      function lockNow(sec) {
+        var u = state.unlock[sec];
+        if (u && token) {
+          try {
+            fetch(API + '/api/admin/otp/lock', {
+              method: 'POST', keepalive: true, referrerPolicy: 'no-referrer',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, 'X-Unlock': u.token },
+              body: JSON.stringify({ section: sec })
+            }).catch(function () { });
+          } catch (e) { /* the page still locks itself below */ }
+        }
+        expireSection(sec);
+      }
+
+      function clearUnlockTimers() {
+        Object.keys(unlockTimers).forEach(function (k) { clearTimeout(unlockTimers[k]); });
+        unlockTimers = {};
+      }
+
+      // used on logout: close any open code dialog and forget every unlock
+      function cancelAllUnlocks() {
+        clearUnlockTimers();
+        Object.keys(unlockCancel).forEach(function (k) { if (unlockCancel[k]) unlockCancel[k](); });
+        document.querySelectorAll('.overlay').forEach(function (o) { o.remove(); });
+      }
+
+      /* the code form (used inside the lock panel and inside the dialog) */
+      function otpForm(sec, intent, label, onDone, onCancel) {
+        var status = h('p', { class: 'otp-status', 'aria-live': 'polite' });
+        var errEl = h('p', { class: 'error', role: 'alert' });
+        var sendBtn = h('button', { type: 'button', class: 'btn good' }, icon('mail'), 'Email me a code');
+        var codeInput = h('input', { type: 'text', class: 'otp-input', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', placeholder: '······', 'aria-label': '6-digit code' });
+        var verifyBtn = h('button', { type: 'button', class: 'btn' }, 'Verify and unlock');
+        var resendBtn = h('button', { type: 'button', class: 'btn ghost small', text: 'Resend code' });
+        var codeRow = h('div', { class: 'otp-row', hidden: true }, codeInput, verifyBtn);
+        var more = h('div', { class: 'otp-more', hidden: true }, resendBtn);
+        var wrap = h('div', { class: 'otp' }, sendBtn, codeRow, status, more, errEl);
+
+        if (onCancel) more.append(h('button', { type: 'button', class: 'btn ghost small', text: 'Cancel', onclick: onCancel }));
+
+        var cool = 0, coolTimer = null;
+
+        function paint() {
+          resendBtn.disabled = cool > 0;
+          resendBtn.textContent = cool > 0 ? 'Resend code (' + cool + 's)' : 'Resend code';
+        }
+
+        function startCooldown(ms) {
+          cool = Math.ceil(ms / 1000);
+          paint();
+          clearInterval(coolTimer);
+          coolTimer = setInterval(function () {
+            if (!wrap.isConnected) { clearInterval(coolTimer); return; }
+            cool--;
+            paint();
+            if (cool <= 0) clearInterval(coolTimer);
+          }, 1000);
+        }
+
+        function sendCode() {
+          errEl.textContent = '';
+          sendBtn.disabled = true;
+          resendBtn.disabled = true;
+
+          api('/api/admin/otp/request', { method: 'POST', body: { section: sec, intent: intent, label: label } })
+            .then(function (d) {
+              state.maskedEmail = d.sentTo || '';
+              sendBtn.hidden = true;
+              codeRow.hidden = false;
+              more.hidden = false;
+              status.textContent = 'Code sent to ' + (d.sentTo || 'your e-mail') + '. The e-mail also shows which device and place asked for it. It expires in 5 minutes.';
+              startCooldown(d.cooldownMs || 30000);
+              codeInput.value = '';
+              codeInput.focus();
+            })
+            .catch(function (err) { if (!isQuiet(err)) errEl.textContent = err.message; })
+            .then(function () { sendBtn.disabled = false; paint(); });
+        }
+
+        function verify() {
+          var code = codeInput.value.replace(/\s+/g, '');
+          if (!/^\d{6}$/.test(code)) { errEl.textContent = 'Enter the 6-digit code.'; codeInput.focus(); return; }
+
+          errEl.textContent = '';
+          verifyBtn.disabled = true;
+
+          api('/api/admin/otp/verify', { method: 'POST', body: { section: sec, code: code } })
+            .then(function (d) { setUnlock(sec, d.unlockToken, d.expiresInMs); onDone(); })
+            .catch(function (err) {
+              if (!isQuiet(err)) { errEl.textContent = err.message; codeInput.select(); }
+            })
+            .then(function () { verifyBtn.disabled = false; });
+        }
+
+        sendBtn.addEventListener('click', sendCode);
+        resendBtn.addEventListener('click', sendCode);
+        verifyBtn.addEventListener('click', verify);
+        codeInput.addEventListener('input', function () { codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6); });
+        codeInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); verify(); } });
+
+        return wrap;
+      }
+
+      /* shown in place of a locked section */
+      function lockPanel(sec) {
+        var name = SECTION_NAMES[sec];
+        var form = otpForm(sec, 'open', '', function () { renderAll(false, true); loadSection(sec); });
+
+        return h('div', { class: 'card lockpanel', 'data-lock': sec },
+          h('div', { class: 'lock-ic' }, icon('lock')),
+          h('h2', { text: name + ' is locked' }),
+          h('p', { class: 'meta', text: 'For safety, ' + name.toLowerCase() + ' open only with a one-time code. It is e-mailed to you together with the device and approximate location that asked for it.' }),
+          form);
+      }
+
+      /* dialog used when an action needs a section that is locked (for example, it timed out) */
+      function ensureUnlock(sec, intent, label) {
+        if (isUnlocked(sec)) return Promise.resolve();
+        if (pendingUnlock[sec]) return pendingUnlock[sec];
+
+        pendingUnlock[sec] = new Promise(function (resolve, reject) {
+          var lastFocus = document.activeElement;
+          var overlay;
+
+          function close(ok) {
+            document.removeEventListener('keydown', onKey, true);
+            if (overlay) overlay.remove();
+            delete pendingUnlock[sec];
+            delete unlockCancel[sec];
+            if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* element is gone */ } }
+            if (ok) resolve(); else reject(new Error('cancelled'));
+          }
+
+          function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(false); } }
+
+          unlockCancel[sec] = function () { close(false); };
+
+          var what = ((INTENT_TEXT[sec] && INTENT_TEXT[sec][intent]) || INTENT_TEXT[sec].open) + (label ? ' (' + label + ')' : '');
+          var form = otpForm(sec, intent, label, function () { close(true); }, function () { close(false); });
+
+          overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Verify to continue' },
+            h('div', { class: 'card modal wide' },
+              h('h3', { text: 'Verify to continue' }),
+              h('p', { text: SECTION_NAMES[sec] + ': ' + what + '. We will e-mail you a one-time code.' }),
+              form));
+
+          overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) close(false); });
+          document.addEventListener('keydown', onKey, true);
+          document.body.append(overlay);
+
+          var first = overlay.querySelector('button');
+          if (first) first.focus();
+        });
+
+        return pendingUnlock[sec];
+      }
+
+      function renderUnlockBar() {
+        var box = $('#unlockBox');
+        box.textContent = '';
+
+        var sec = state.tab;
+        if (!isUnlocked(sec)) return;
+
+        box.append(h('div', { class: 'unlockbar' },
+          icon('unlock'),
+          h('span', null, SECTION_NAMES[sec] + ' unlocked · locks again in ', h('b', { id: 'unlockLeft', text: '' })),
+          button('Lock now', 'ghost', function () { lockNow(sec); })));
+
+        tickUnlock();
+      }
+
+      function tickUnlock() {
+        var el = document.getElementById('unlockLeft');
+        var u = state.unlock[state.tab];
+        if (!el || !u) return;
+
+        var s = Math.max(0, Math.round((u.exp - Date.now()) / 1000));
+        el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
 
       /* =========================================================
          LOAD DATA
       ========================================================= */
-      function loadAll(announce) {
-        return Promise.all([api('/api/admin/messages'), api('/api/admin/reviews')])
-          .then(function (r) {
-            state.messages = r[0].messages || [];
-            state.reviews = r[1].reviews || [];
-            render();
-            if (announce) toast('Refreshed');
+      function loadSection(sec, announce, quiet) {
+        var chip = $('#syncChip');
+        if (!quiet) chip.classList.add('syncing');
+
+        return api('/api/admin/' + sec, { silent: quiet, intent: 'open' })
+          .then(function (d) {
+            if (sec === 'messages') state.messages = d.messages || [];
+            else if (sec === 'reviews') state.reviews = d.reviews || [];
+            else { state.resumes = d.resumes || []; state.resumesError = ''; }
+
+            state.loadedS[sec] = true;
+            state.lastSync = new Date().toISOString();
+            pruneSelection();
+            renderAll(true);
+            if (announce) toast(SECTION_NAMES[sec] + ' refreshed');
           })
           .catch(function (err) {
-            if (err.message !== 'unauthorized') toast(err.message || 'Could not load data', 'error');
-          });
+            if (isQuiet(err)) return;
+
+            if (sec === 'resumes') {
+              state.resumes = [];
+              state.resumesError = err.message === 'Request failed (404)'
+                ? 'The server does not have the resume API yet. Deploy the updated server.js to Vercel, then refresh.'
+                : 'Could not load resumes: ' + err.message;
+              state.loadedS.resumes = true;
+              renderAll(true);
+            } else if (!quiet) {
+              toast(err.message || 'Could not load data', 'error');
+            }
+          })
+          .then(function () { chip.classList.remove('syncing'); updateSessionChip(); });
+      }
+
+      // refresh only what is currently unlocked
+      function loadAll(announce, quiet) {
+        var open = ['messages', 'reviews', 'resumes'].filter(isUnlocked);
+
+        if (!open.length) {
+          if (announce) toast('Unlock a section first');
+          return Promise.resolve();
+        }
+
+        return Promise.all(open.map(function (sec) { return loadSection(sec, false, quiet); }))
+          .then(function () { if (announce) toast('Refreshed'); });
+      }
+
+      function pruneSelection() {
+        var m = {}, r = {};
+        state.messages.forEach(function (x) { if (state.selM[x._id]) m[x._id] = true; });
+        state.reviews.forEach(function (x) { if (state.selR[x._id]) r[x._id] = true; });
+        state.selM = m; state.selR = r;
       }
 
       /* =========================================================
-         SMALL HELPERS FOR BUTTONS
+         BUTTON + DIALOG HELPERS
       ========================================================= */
-      // disables the button while the request runs
       function run(btn, work) {
         btn.disabled = true;
         return work()
           .catch(function (err) {
-            if (err.message !== 'unauthorized') toast(err.message || 'Something went wrong', 'error');
+            if (!isQuiet(err)) toast(err.message || 'Something went wrong', 'error');
           })
           .then(function () { btn.disabled = false; });
       }
 
-      function button(label, cls, onClick) {
-        var b = h('button', { type: 'button', class: 'btn small ' + cls, text: label });
+      function button(label, cls, onClick, iconName) {
+        var b = h('button', { type: 'button', class: 'btn small ' + cls });
+        if (iconName) b.append(icon(iconName));
+        b.append(document.createTextNode(label));
         b.addEventListener('click', function () { onClick(b); });
         return b;
       }
 
-      // a delete button that asks for a second click
-      function deleteButton(label, doDelete) {
-        var b = h('button', { type: 'button', class: 'btn small danger', text: label });
-        var timer = null;
+      function confirmBox(title, text, okLabel) {
+        return new Promise(function (resolve) {
+          var lastFocus = document.activeElement;
+          var ok = h('button', { type: 'button', class: 'btn small solid-danger', text: okLabel || 'Delete' });
+          var cancel = h('button', { type: 'button', class: 'btn small ghost', text: 'Cancel' });
+          var overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+            h('div', { class: 'card modal' },
+              h('h3', { text: title }),
+              h('p', { text: text }),
+              h('div', { class: 'actions' }, cancel, ok)));
 
-        b.addEventListener('click', function () {
-          if (b.classList.contains('armed')) {
-            clearTimeout(timer);
-            run(b, doDelete);
-            return;
+          function finish(v) {
+            document.removeEventListener('keydown', onKey, true);
+            overlay.remove();
+            if (lastFocus && lastFocus.focus) lastFocus.focus();
+            resolve(v);
           }
-          b.classList.add('armed');
-          b.textContent = 'Click again to delete';
-          timer = setTimeout(function () {
-            b.classList.remove('armed');
-            b.textContent = label;
-          }, 3000);
-        });
 
-        return b;
+          function onKey(e) {
+            if (e.key === 'Escape') { e.stopPropagation(); finish(false); }
+            if (e.key === 'Tab') {
+              e.preventDefault();
+              (document.activeElement === ok ? cancel : ok).focus();
+            }
+          }
+
+          ok.addEventListener('click', function () { finish(true); });
+          cancel.addEventListener('click', function () { finish(false); });
+          overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) finish(false); });
+          document.addEventListener('keydown', onKey, true);
+          document.body.append(overlay);
+          cancel.focus();
+        });
       }
 
       function copyText(text) {
@@ -614,48 +2155,91 @@
         }
       }
 
+      function matches(query, parts) {
+        if (!query) return true;
+        var q = query.toLowerCase();
+        return parts.some(function (p) { return String(p || '').toLowerCase().indexOf(q) !== -1; });
+      }
+
       /* =========================================================
          MESSAGES
       ========================================================= */
       function setRead(m, read) {
-        return api('/api/admin/messages/' + m._id, { method: 'PATCH', body: { read: read } })
-          .then(function () { m.read = read; render(); });
+        return api('/api/admin/messages/' + m._id, { method: 'PATCH', body: { read: read }, intent: 'read', label: m.name })
+          .then(function () { m.read = read; renderAll(); });
       }
 
-      function messageCard(m) {
+      function visibleMessages() {
+        return state.messages.filter(function (m) {
+          if (state.mFilter === 'unread' && m.read) return false;
+          return matches(state.mQuery, [m.name, m.email, m.message]);
+        });
+      }
+
+      function messageCard(m, i) {
         var validMail = EMAIL_RE.test(m.email || '');
+        var long = (m.message || '').length > 280;
+        var open = !!state.expanded[m._id];
+
         var replyHref = validMail
           ? 'mailto:' + m.email + '?subject=' + encodeURIComponent('Re: your message') +
-            '&body=' + encodeURIComponent('Hi ' + m.name + ',\n\n')
+          '&body=' + encodeURIComponent('Hi ' + m.name + ',\n\n')
           : null;
 
-        var reply = h('a', { class: 'btn small ghost', text: 'Reply', href: replyHref });
+        var reply = h('a', { class: 'btn small ghost', href: replyHref }, 'Reply');
         reply.addEventListener('click', function () { if (!m.read) setRead(m, true).catch(function () { }); });
 
-        return h('article', { class: 'item' + (m.read ? '' : ' unread') },
-          h('div', { class: 'item-head' },
-            h('div', null,
-              h('h3', { text: m.name }),
-              validMail ? h('a', { href: 'mailto:' + m.email, text: m.email }) : h('span', { class: 'meta', text: m.email })
-            ),
-            h('time', { text: fmtDate(m.createdAt) })
-          ),
-          h('p', { class: 'body', text: m.message }),
-          h('div', { class: 'actions' },
-            button(m.read ? 'Mark as unread' : 'Mark as read', 'ghost', function (b) {
-              run(b, function () { return setRead(m, !m.read); });
-            }),
-            validMail ? reply : null,
-            validMail ? button('Copy email', 'ghost', function () { copyText(m.email); }) : null,
-            deleteButton('Delete', function () {
-              return api('/api/admin/messages/' + m._id, { method: 'DELETE' }).then(function () {
-                state.messages = state.messages.filter(function (x) { return x._id !== m._id; });
-                render();
-                toast('Message deleted');
-              });
-            })
+        var body = h('p', { class: 'body' + (long && !open ? ' clamp' : ''), text: m.message });
+
+        return h('article', { class: 'item' + (m.read ? '' : ' unread') + (state.selM[m._id] ? ' selected' : ''), style: '--i:' + Math.min(i, 12) },
+          h('div', { class: 'item-main' },
+            pick(state.selM, m._id, 'Select message from ' + m.name),
+            avatar(m.name),
+            h('div', { class: 'item-body' },
+              h('div', { class: 'item-head' },
+                h('div', null,
+                  h('h3', { text: m.name }),
+                  validMail ? h('a', { href: 'mailto:' + m.email, text: m.email }) : h('span', { class: 'meta', text: m.email })
+                ),
+                timeEl(m.createdAt)
+              ),
+              body,
+              long ? h('button', { type: 'button', class: 'more', text: open ? 'Show less' : 'Show more', onclick: function () { state.expanded[m._id] = !open; renderList(); } }) : null,
+              h('div', { class: 'actions' },
+                button(m.read ? 'Mark as unread' : 'Mark as read', 'ghost', function (b) {
+                  run(b, function () { return setRead(m, !m.read); });
+                }, 'check'),
+                validMail ? reply : null,
+                validMail ? button('Copy email', 'ghost', function () { copyText(m.email); }) : null,
+                button('Delete', 'danger', function (b) {
+                  confirmBox('Delete this message?', 'The message from ' + m.name + ' will be removed for good.').then(function (yes) {
+                    if (!yes) return;
+                    run(b, function () {
+                      return api('/api/admin/messages/' + m._id, { method: 'DELETE', intent: 'delete', label: m.name }).then(function () {
+                        state.messages = state.messages.filter(function (x) { return x._id !== m._id; });
+                        delete state.selM[m._id];
+                        renderAll();
+                        toast('Message deleted');
+                      });
+                    });
+                  });
+                }, 'trash')
+              )
+            )
           )
         );
+      }
+
+      /* checkbox used for bulk selection */
+      function pick(store, id, label) {
+        var c = h('input', { type: 'checkbox', class: 'pick', 'aria-label': label });
+        c.checked = !!store[id];
+        c.addEventListener('change', function () {
+          if (c.checked) store[id] = true; else delete store[id];
+          renderList();
+          renderBulk();
+        });
+        return c;
       }
 
       /* =========================================================
@@ -664,11 +2248,11 @@
       ========================================================= */
       var isPublished = function (r) { return !!(r.approved && r.verifiedClient); };
 
-      function patchReview(r, body, doneText) {
-        return api('/api/admin/reviews/' + r._id, { method: 'PATCH', body: body }).then(function (data) {
+      function patchReview(r, body, doneText, intent) {
+        return api('/api/admin/reviews/' + r._id, { method: 'PATCH', body: body, intent: intent, label: r.name }).then(function (data) {
           Object.assign(r, data.review);
           state.editing = null;
-          render();
+          renderAll();
           if (doneText) toast(doneText);
         });
       }
@@ -678,188 +2262,783 @@
         return '★'.repeat(v) + '☆'.repeat(5 - v);
       }
 
-      function reviewCard(r) {
+      function visibleReviews() {
+        var list = state.reviews.filter(function (r) {
+          if (state.rFilter === 'published' && !isPublished(r)) return false;
+          if (state.rFilter === 'unpublished' && isPublished(r)) return false;
+          return matches(state.rQuery, [r.name, r.email, r.review, r.service, r.country]);
+        });
+
+        var by = {
+          new: function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); },
+          old: function (a, b) { return new Date(a.createdAt) - new Date(b.createdAt); },
+          high: function (a, b) { return (b.rating || 0) - (a.rating || 0) || new Date(b.createdAt) - new Date(a.createdAt); },
+          low: function (a, b) { return (a.rating || 0) - (b.rating || 0) || new Date(b.createdAt) - new Date(a.createdAt); }
+        };
+
+        return list.sort(by[state.rSort] || by.new);
+      }
+
+      function reviewCard(r, i) {
         if (state.editing === r._id) return reviewEditor(r);
 
-        var status;
-        if (isPublished(r)) status = h('span', { class: 'pill ok', text: 'Published on site' });
-        else if (r.approved) status = h('span', { class: 'pill warn', text: 'Approved, hidden (not verified)' });
-        else status = h('span', { class: 'pill warn', text: 'Pending' });
-
-        var publish = r.approved
-          ? button('Unpublish', 'ghost', function (b) {
-            run(b, function () { return patchReview(r, { approved: false }, 'Unpublished'); });
-          })
-          : button('Publish', 'good', function (b) {
-            run(b, function () { return patchReview(r, { approved: true, verifiedClient: true }, 'Published on the site'); });
-          });
-
+        var published = isPublished(r);
+        var long = (r.review || '').length > 280;
+        var open = !!state.expanded[r._id];
         var validMail = EMAIL_RE.test(r.email || '');
 
-        return h('article', { class: 'item' },
-          h('div', { class: 'item-head' },
-            h('div', null,
-              h('h3', { text: r.name }),
-              validMail ? h('a', { href: 'mailto:' + r.email, text: r.email }) : h('span', { class: 'meta', text: r.email || '' })
-            ),
-            h('time', { text: fmtDate(r.createdAt) })
-          ),
-          h('div', { class: 'row' },
-            h('span', { class: 'stars', 'aria-label': r.rating + ' out of 5', text: stars(r.rating) }),
-            r.country ? h('span', { class: 'pill', text: r.country }) : null,
-            r.service ? h('span', { class: 'pill', text: r.service }) : null,
-            r.recommend ? h('span', { class: 'pill', text: 'Recommends: ' + r.recommend }) : null,
-            r.verifiedClient ? h('span', { class: 'pill ok', text: 'Verified client' }) : null,
-            status
-          ),
-          h('p', { class: 'body', text: r.review }),
-          h('div', { class: 'actions' },
-            publish,
-            button(r.verifiedClient ? 'Remove verified' : 'Mark verified', 'ghost', function (b) {
-              run(b, function () { return patchReview(r, { verifiedClient: !r.verifiedClient }, 'Updated'); });
-            }),
-            button('Edit', 'ghost', function () { state.editing = r._id; render(); }),
-            deleteButton('Delete', function () {
-              return api('/api/admin/reviews/' + r._id, { method: 'DELETE' }).then(function () {
-                state.reviews = state.reviews.filter(function (x) { return x._id !== r._id; });
-                render();
-                toast('Review deleted');
-              });
-            })
+        // every review gets every action, whether it is live on the site or not
+        var publish = published
+          ? button('Unpublish', 'ghost', function (b) {
+            run(b, function () { return patchReview(r, { approved: false }, 'Removed from the site', 'unpublish'); });
+          })
+          : button('Publish', 'good', function (b) {
+            run(b, function () { return patchReview(r, { approved: true, verifiedClient: true }, 'Published on the site', 'publish'); });
+          });
+
+        return h('article', { class: 'item' + (state.selR[r._id] ? ' selected' : ''), style: '--i:' + Math.min(i, 12) },
+          h('div', { class: 'item-main' },
+            pick(state.selR, r._id, 'Select review from ' + r.name),
+            avatar(r.name),
+            h('div', { class: 'item-body' },
+              h('div', { class: 'item-head' },
+                h('div', null,
+                  h('h3', { text: r.name }),
+                  validMail ? h('a', { href: 'mailto:' + r.email, text: r.email }) : h('span', { class: 'meta', text: r.email || '' })
+                ),
+                timeEl(r.createdAt)
+              ),
+              h('div', { class: 'row' },
+                h('span', { class: 'stars', 'aria-label': r.rating + ' out of 5', text: stars(r.rating) }),
+                r.country ? h('span', { class: 'pill', text: r.country }) : null,
+                r.service ? h('span', { class: 'pill', text: r.service }) : null,
+                r.recommend ? h('span', { class: 'pill', text: 'Recommends: ' + r.recommend }) : null,
+                r.verifiedClient ? h('span', { class: 'pill ok', text: 'Verified client' }) : null,
+                published ? h('span', { class: 'pill ok', text: 'Live on site' }) : h('span', { class: 'pill warn', text: r.approved ? 'Approved, not verified' : 'Not published' })
+              ),
+              h('p', { class: 'body' + (long && !open ? ' clamp' : ''), text: r.review }),
+              long ? h('button', { type: 'button', class: 'more', text: open ? 'Show less' : 'Show more', onclick: function () { state.expanded[r._id] = !open; renderList(); } }) : null,
+              h('div', { class: 'actions' },
+                publish,
+                button(r.verifiedClient ? 'Remove verified' : 'Mark verified', 'ghost', function (b) {
+                  run(b, function () { return patchReview(r, { verifiedClient: !r.verifiedClient }, 'Updated', 'verify'); });
+                }),
+                button('Edit', 'ghost', function () { state.editing = r._id; renderList(); }, 'edit'),
+                button('Delete', 'danger', function (b) {
+                  confirmBox('Delete this review?', 'The review by ' + r.name + (published ? ' is live on your site and will disappear from it.' : ' will be removed for good.')).then(function (yes) {
+                    if (!yes) return;
+                    run(b, function () {
+                      return api('/api/admin/reviews/' + r._id, { method: 'DELETE', intent: 'delete', label: r.name }).then(function () {
+                        state.reviews = state.reviews.filter(function (x) { return x._id !== r._id; });
+                        delete state.selR[r._id];
+                        renderAll();
+                        toast('Review deleted');
+                      });
+                    });
+                  });
+                }, 'trash')
+              )
+            )
           )
         );
       }
 
       function reviewEditor(r) {
+        var rating = Number(r.rating) || 5;
+
         var name = h('input', { type: 'text', maxlength: '80', value: r.name || '', 'aria-label': 'Reviewer name' });
+        var country = h('input', { type: 'text', maxlength: '60', value: r.country || '', 'aria-label': 'Country' });
+        var service = h('input', { type: 'text', maxlength: '80', value: r.service || '', 'aria-label': 'Service' });
+        var recommend = h('input', { type: 'text', maxlength: '20', value: r.recommend || '', 'aria-label': 'Recommends' });
         var text = h('textarea', { maxlength: '1000', 'aria-label': 'Review text' });
         text.value = r.review || '';
 
+        var counter = h('div', { class: 'counter' });
+        var upd = function () { counter.textContent = text.value.length + ' / 1000'; };
+        text.addEventListener('input', upd);
+        upd();
+
+        var picker = h('div', { class: 'rate-pick', role: 'radiogroup', 'aria-label': 'Rating' });
+        function paint() {
+          Array.prototype.forEach.call(picker.children, function (b, idx) {
+            b.className = idx < rating ? 'on' : '';
+            b.setAttribute('aria-checked', String(idx + 1 === rating));
+          });
+        }
+        for (var s = 1; s <= 5; s++) {
+          (function (v) {
+            picker.append(h('button', { type: 'button', role: 'radio', 'aria-label': v + ' star' + (v > 1 ? 's' : ''), text: '★', onclick: function () { rating = v; paint(); } }));
+          })(s);
+        }
+        paint();
+
         return h('article', { class: 'item edit' },
-          h('div', { class: 'item-head' }, h('h3', { text: 'Edit review' }), h('time', { text: fmtDate(r.createdAt) })),
-          h('label', { text: 'Name' }), name,
-          h('label', { text: 'Review text (fix typos, keep the meaning)' }), text,
-          h('div', { class: 'actions' },
-            button('Save', 'good', function (b) {
-              run(b, function () { return patchReview(r, { name: name.value, review: text.value }, 'Saved'); });
-            }),
-            button('Cancel', 'ghost', function () { state.editing = null; render(); })
+          h('div', { class: 'item-head' }, h('h3', { text: 'Edit review' }), timeEl(r.createdAt)),
+          h('div', { class: 'grid2' },
+            h('div', null, h('label', { text: 'Name' }), name),
+            h('div', null, h('label', { text: 'Country' }), country),
+            h('div', null, h('label', { text: 'Service' }), service),
+            h('div', null, h('label', { text: 'Recommends' }), recommend)
+          ),
+          h('label', { text: 'Rating' }), picker,
+          h('label', { text: 'Review text (fix typos, keep the meaning)' }), text, counter,
+          h('div', { class: 'actions', style: 'margin-top:0.8rem' },
+            button('Save changes', 'good', function (b) {
+              run(b, function () {
+                return patchReview(r, {
+                  name: name.value, country: country.value, service: service.value,
+                  recommend: recommend.value, rating: rating, review: text.value
+                }, 'Saved', 'edit');
+              });
+            }, 'check'),
+            button('Cancel', 'ghost', function () { state.editing = null; renderList(); })
           )
         );
+      }
+
+      function ratingSummary() {
+        var list = state.reviews;
+        var total = list.length;
+        var sum = list.reduce(function (a, r) { return a + (Number(r.rating) || 0); }, 0);
+        var avg = total ? sum / total : 0;
+
+        var rows = [5, 4, 3, 2, 1].map(function (n) {
+          var c = list.filter(function (r) { return Number(r.rating) === n; }).length;
+          var pct = total ? Math.round(c / total * 100) : 0;
+          var fill = h('b');
+          fill.dataset.w = pct + '%';
+          return h('div', { class: 'dist-row' }, h('span', { text: n + '★' }), h('i', null, fill), h('em', { text: String(c) }));
+        });
+
+        var box = h('div', { class: 'card summary' },
+          h('div', null,
+            h('div', { class: 'big' }, total ? avg.toFixed(1) : '–', h('small', { text: ' / 5' })),
+            h('div', { class: 'stars', text: stars(Math.round(avg)) }),
+            h('div', { class: 'meta', text: total + (total === 1 ? ' review' : ' reviews') })
+          ),
+          h('div', { class: 'dist' }, rows)
+        );
+
+        // let the bars grow after they are on the page
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            box.querySelectorAll('.dist-row b').forEach(function (b) { b.style.width = b.dataset.w; });
+          });
+        });
+
+        return box;
+      }
+
+      /* =========================================================
+         RESUMES
+      ========================================================= */
+      function sortedResumes() {
+        return state.resumes.slice().sort(function (a, b) {
+          return (a.order || 0) - (b.order || 0) || new Date(a.createdAt) - new Date(b.createdAt);
+        });
+      }
+
+      function patchResume(r, body, doneText, intent) {
+        return api('/api/admin/resumes/' + r._id, { method: 'PATCH', body: body, intent: intent, label: r.label }).then(function (data) {
+          Object.assign(r, data.resume);
+          state.renaming = null;
+          renderAll();
+          if (doneText) toast(doneText);
+        });
+      }
+
+      function move(r, dir) {
+        var list = sortedResumes();
+        var i = list.indexOf(r);
+        var j = i + dir;
+        if (i < 0 || j < 0 || j >= list.length) return Promise.resolve();
+
+        list.splice(j, 0, list.splice(i, 1)[0]);
+
+        // renumber 0..n-1 and only send the files whose position actually changed
+        var jobs = [];
+        list.forEach(function (x, idx) {
+          if ((x.order || 0) !== idx) {
+            jobs.push(api('/api/admin/resumes/' + x._id, { method: 'PATCH', body: { order: idx }, intent: 'reorder', label: x.label }).then(function () { x.order = idx; }));
+          }
+        });
+
+        return Promise.all(jobs).then(function () { renderAll(); });
+      }
+
+      function downloadResume(r) {
+        return api('/api/admin/resumes/' + r._id + '/file', { blob: true, intent: 'download', label: r.label }).then(function (blob) {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = r.filename || 'resume.pdf';
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        });
+      }
+
+      function resumeCard(r, idx, total) {
+        var renaming = state.renaming === r._id;
+
+        var title;
+        if (renaming) {
+          var input = h('input', { type: 'text', maxlength: '80', value: r.label, 'aria-label': 'Resume name' });
+          var save = function (b) { run(b, function () { return patchResume(r, { label: input.value }, 'Renamed', 'rename'); }); };
+          var saveBtn = button('Save', 'good', save);
+          input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(saveBtn); } });
+          title = h('div', { class: 'res-rename' }, input, saveBtn, button('Cancel', 'ghost', function () { state.renaming = null; renderList(); }));
+          setTimeout(function () { input.focus(); input.select(); }, 0);
+        } else {
+          title = h('h3', { text: r.label });
+        }
+
+        var vis = h('input', { type: 'checkbox', 'aria-label': 'Show "' + r.label + '" on the website' });
+        vis.checked = !!r.visible;
+        vis.addEventListener('change', function () {
+          vis.disabled = true;
+          patchResume(r, { visible: vis.checked }, vis.checked ? 'Now shown on the site' : 'Hidden from the site', 'visibility')
+            .catch(function (err) { vis.checked = !vis.checked; if (!isQuiet(err)) toast(err.message, 'error'); })
+            .then(function () { vis.disabled = false; });
+        });
+
+        var up = button('', 'ghost icon', function (b) { run(b, function () { return move(r, -1); }); }, 'up');
+        var down = button('', 'ghost icon', function (b) { run(b, function () { return move(r, 1); }); }, 'down');
+        up.setAttribute('aria-label', 'Move up'); down.setAttribute('aria-label', 'Move down');
+        up.disabled = idx === 0; down.disabled = idx === total - 1;
+
+        var openLink = r.visible
+          ? h('a', { class: 'btn small ghost', href: API + '/api/resumes/' + r._id + '/file', target: '_blank', rel: 'noopener noreferrer' }, icon('external'), 'Open')
+          : null;
+
+        return h('article', { class: 'item', style: '--i:' + Math.min(idx, 12) },
+          h('div', { class: 'res' },
+            h('div', { class: 'res-icon', 'aria-hidden': 'true', text: 'PDF' }),
+            h('div', { class: 'res-info' },
+              title,
+              h('div', { class: 'meta', text: r.filename + ' · ' + fmtSize(r.size) + ' · uploaded ' + ago(r.createdAt) })
+            ),
+            h('label', { class: 'switch' }, vis, h('i'), h('span', { text: r.visible ? 'On site' : 'Hidden' })),
+            h('div', { class: 'res-actions' },
+              up, down, openLink,
+              button('Download', 'ghost', function (b) { run(b, function () { return downloadResume(r); }); }, 'download'),
+              button('Rename', 'ghost', function () { state.renaming = r._id; renderList(); }, 'edit'),
+              button('Delete', 'danger', function (b) {
+                confirmBox('Delete this resume?', '"' + r.label + '" (' + r.filename + ') will be removed' + (r.visible ? ' and disappear from the Resume menu on your site.' : '.')).then(function (yes) {
+                  if (!yes) return;
+                  run(b, function () {
+                    return api('/api/admin/resumes/' + r._id, { method: 'DELETE', intent: 'delete', label: r.label }).then(function () {
+                      state.resumes = state.resumes.filter(function (x) { return x._id !== r._id; });
+                      renderAll();
+                      toast('Resume deleted');
+                    });
+                  });
+                });
+              }, 'trash')
+            )
+          )
+        );
+      }
+
+      function chooseFile(file) {
+        if (!file) return;
+
+        var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        if (!isPdf) { toast('Only PDF files are allowed', 'error'); return; }
+        if (file.size > MAX_BYTES) { toast('File is too large. Maximum is 3 MB.', 'error'); return; }
+        if (file.size < 100) { toast('That file looks empty', 'error'); return; }
+
+        state.pendingFile = file;
+        renderList();
+      }
+
+      function readBase64(file) {
+        return new Promise(function (resolve, reject) {
+          var fr = new FileReader();
+          fr.onload = function () { resolve(String(fr.result).split(',')[1] || ''); };
+          fr.onerror = function () { reject(new Error('Could not read the file')); };
+          fr.readAsDataURL(file);
+        });
+      }
+
+      function uploadPanel() {
+        var box = h('div');
+        var fileInput = h('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true, 'aria-label': 'Choose a PDF' });
+        fileInput.addEventListener('change', function () { chooseFile(fileInput.files[0]); fileInput.value = ''; });
+
+        var full = state.resumes.length >= 12;
+
+        var drop = h('div', { class: 'drop', role: 'button', tabindex: '0', 'aria-label': 'Upload a PDF resume' },
+          icon('upload'),
+          h('strong', { text: full ? 'Limit reached: delete a file to add another' : 'Drop a PDF here, or click to choose' }),
+          h('small', { text: 'PDF only · up to 3 MB · saved in your database, so it survives redeploys' })
+        );
+        box.append(fileInput); // outside the drop zone, so its own click cannot bubble back into it
+
+        if (!full) {
+          drop.addEventListener('click', function () { fileInput.click(); });
+          drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+          drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
+          drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+          drop.addEventListener('drop', function (e) {
+            e.preventDefault();
+            drop.classList.remove('over');
+            chooseFile(e.dataTransfer && e.dataTransfer.files[0]);
+          });
+        }
+
+        if (!state.pendingFile) { box.append(drop); return box; }
+
+        var f = state.pendingFile;
+        var label = h('input', { type: 'text', maxlength: '80', 'aria-label': 'Name shown on the site' });
+        label.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 80);
+
+        var meter = h('b');
+        var meterBox = h('div', { class: 'meter', hidden: true }, meter);
+        var up = h('button', { type: 'button', class: 'btn small good' }, icon('upload'), 'Upload');
+        var cancel = h('button', { type: 'button', class: 'btn small ghost', text: 'Cancel' });
+
+        function go() {
+          if (state.uploading) return;
+          if (!label.value.trim()) { toast('Give the resume a name first', 'error'); label.focus(); return; }
+
+          state.uploading = true;
+          up.disabled = true; cancel.disabled = true; label.disabled = true;
+          meterBox.hidden = false;
+
+          ensureUnlock('resumes', 'upload', label.value.trim())
+            .then(function () { return readBase64(f); })
+            .then(function (b64) {
+              return uploadResume({ label: label.value.trim(), filename: f.name, data: b64 }, function (p) { meter.style.width = Math.round(p * 100) + '%'; });
+            })
+            .then(function (data) {
+              state.resumes.push(data.resume);
+              state.pendingFile = null;
+              toast('Resume uploaded');
+            })
+            .catch(function (err) {
+              if (!isQuiet(err)) toast(err.message || 'Upload failed', 'error');
+            })
+            .then(function () {
+              state.uploading = false;
+              renderAll();
+            });
+        }
+
+        up.addEventListener('click', go);
+        label.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+        cancel.addEventListener('click', function () { state.pendingFile = null; renderList(); });
+        setTimeout(function () { label.focus(); label.select(); }, 0);
+
+        box.append(h('div', { class: 'card upform' },
+          h('div', { class: 'file' }, h('div', { class: 'res-icon', 'aria-hidden': 'true', text: 'PDF', style: 'width:36px;height:44px' }),
+            h('div', null, h('div', { text: f.name }), h('span', { text: fmtSize(f.size) }))),
+          h('label', { text: 'Name shown in the Resume menu on your site' }), label,
+          meterBox,
+          h('div', { class: 'actions', style: 'margin-top:0.9rem' }, up, cancel)
+        ));
+
+        return box;
+      }
+
+      /* =========================================================
+         BULK ACTIONS
+      ========================================================= */
+      function renderBulk() {
+        var old = document.getElementById('bulk');
+        if (old) old.remove();
+
+        if (!isUnlocked(state.tab) || !state.loadedS[state.tab] || $('#appView').hidden) return;
+
+        var kind = state.tab === 'messages' ? 'messages' : state.tab === 'reviews' ? 'reviews' : null;
+        if (!kind) return;
+
+        var sel = kind === 'messages' ? state.selM : state.selR;
+        var ids = Object.keys(sel);
+        if (!ids.length) return;
+
+        var vis = (kind === 'messages' ? visibleMessages() : visibleReviews());
+
+        function bulk(action, doneText, confirm) {
+          return function (b) {
+            var go = function () {
+              run(b, function () {
+                return api('/api/admin/' + kind + '/bulk', { method: 'POST', body: { action: action, ids: ids }, intent: 'bulk' }).then(function () {
+                  var set = {};
+                  ids.forEach(function (id) { set[id] = true; });
+
+                  if (kind === 'messages') {
+                    if (action === 'delete') state.messages = state.messages.filter(function (m) { return !set[m._id]; });
+                    else state.messages.forEach(function (m) { if (set[m._id]) m.read = action === 'read'; });
+                    state.selM = {};
+                  } else {
+                    if (action === 'delete') state.reviews = state.reviews.filter(function (r) { return !set[r._id]; });
+                    else state.reviews.forEach(function (r) {
+                      if (!set[r._id]) return;
+                      if (action === 'publish') { r.approved = true; r.verifiedClient = true; } else r.approved = false;
+                    });
+                    state.selR = {};
+                  }
+
+                  renderAll();
+                  toast(doneText + ' (' + ids.length + ')');
+                });
+              });
+            };
+
+            if (confirm) {
+              confirmBox('Delete ' + ids.length + ' ' + kind + '?', 'This cannot be undone.').then(function (yes) { if (yes) go(); });
+            } else go();
+          };
+        }
+
+        var allVisibleSelected = vis.length && vis.every(function (x) { return sel[x._id]; });
+
+        var bar = h('div', { class: 'bulk', id: 'bulk', role: 'toolbar', 'aria-label': 'Bulk actions' },
+          h('span', { class: 'n', text: ids.length + ' selected' }),
+          button(allVisibleSelected ? 'Unselect all' : 'Select all shown', 'ghost', function () {
+            vis.forEach(function (x) { if (allVisibleSelected) delete sel[x._id]; else sel[x._id] = true; });
+            renderList(); renderBulk();
+          }),
+          kind === 'messages'
+            ? [button('Mark read', 'ghost', bulk('read', 'Marked as read')), button('Mark unread', 'ghost', bulk('unread', 'Marked as unread'))]
+            : [button('Publish', 'good', bulk('publish', 'Published')), button('Unpublish', 'ghost', bulk('unpublish', 'Unpublished'))],
+          button('Delete', 'danger', bulk('delete', 'Deleted', true), 'trash'),
+          button('Clear', 'ghost', function () { if (kind === 'messages') state.selM = {}; else state.selR = {}; renderList(); renderBulk(); })
+        );
+
+        document.body.append(bar);
       }
 
       /* =========================================================
          RENDER
       ========================================================= */
-      function statCard(value, label, hot) {
-        return h('div', { class: 'card stat' + (hot && value > 0 ? ' hot' : '') },
-          h('b', { text: String(value) }), h('span', { text: label }));
+      function animateNumber(el, to, decimals) {
+        var run = el._run = (el._run || 0) + 1;   // a newer call (or a lock) cancels this animation
+        if (REDUCED) { el.textContent = decimals ? to.toFixed(decimals) : String(to); return; }
+        var from = Number(el.dataset.v || 0);
+        el.dataset.v = String(to);
+        if (from === to) { el.textContent = decimals ? to.toFixed(decimals) : String(to); return; }
+
+        var t0 = performance.now(), dur = 600;
+        (function step(t) {
+          if (el._run !== run) return;
+          var p = Math.min(1, (t - t0) / dur);
+          var e = 1 - Math.pow(1 - p, 3);
+          var v = from + (to - from) * e;
+          el.textContent = decimals ? v.toFixed(decimals) : String(Math.round(v));
+          if (p < 1) requestAnimationFrame(step);
+        })(t0);
       }
+
+      var statRefs = null;
 
       function renderStats() {
         var unread = state.messages.filter(function (m) { return !m.read; }).length;
-        var pending = state.reviews.filter(function (r) { return !r.approved; }).length;
         var published = state.reviews.filter(isPublished).length;
+        var rated = state.reviews.filter(function (r) { return r.rating; });
+        var avg = rated.length ? rated.reduce(function (a, r) { return a + r.rating; }, 0) / rated.length : 0;
+        var live = state.resumes.filter(function (r) { return r.visible; }).length;
+
+        // a locked section shows a lock instead of a number
+        var mOk = !!state.loadedS.messages, rOk = !!state.loadedS.reviews, uOk = !!state.loadedS.resumes;
+
+        var defs = [
+          ['mail', 'Unread messages', mOk ? unread : null, 0, mOk && unread > 0],
+          ['inbox', 'All messages', mOk ? state.messages.length : null, 0, false],
+          ['star', 'Reviews on the site', rOk ? published : null, 0, false],
+          ['star', 'Average rating', rOk ? avg : null, 1, false],
+          ['file', 'Resumes live', uOk ? live : null, 0, false]
+        ];
 
         var box = $('#stats');
-        box.textContent = '';
-        box.append(
-          statCard(unread, 'Unread messages', true),
-          statCard(state.messages.length, 'All messages'),
-          statCard(pending, 'Reviews to check', true),
-          statCard(published, 'Reviews on the site')
-        );
 
-        $('#cMessages').textContent = unread ? String(unread) : '';
-        $('#cReviews').textContent = pending ? String(pending) : '';
+        if (!statRefs) {
+          box.textContent = '';
+          statRefs = defs.map(function (d, i) {
+            var b = h('b', { text: '0' });
+            var card = h('div', { class: 'card stat', style: '--i:' + i }, icon(d[0]), b, h('span', { text: d[1] }));
+            box.append(card);
+            return { card: card, b: b };
+          });
+        }
+
+        defs.forEach(function (d, i) {
+          statRefs[i].card.classList.toggle('hot', d[4]);
+
+          if (d[2] === null) {
+            statRefs[i].b._run = (statRefs[i].b._run || 0) + 1;
+            statRefs[i].b.dataset.v = '0';
+            statRefs[i].b.textContent = '🔒';
+            statRefs[i].b.title = 'Locked: open this section with an e-mailed code';
+          } else {
+            statRefs[i].b.title = '';
+            animateNumber(statRefs[i].b, d[2], d[3]);
+          }
+        });
       }
 
-      function renderFilters() {
-        var box = $('#filters');
+      function renderTabs() {
+        var unread = state.messages.filter(function (m) { return !m.read; }).length;
+        var notLive = state.reviews.filter(function (r) { return !isPublished(r); }).length;
+
+        var counts = {
+          messages: [unread || '', false],
+          reviews: [notLive || '', false],
+          resumes: [state.resumes.length || '', true]
+        };
+
+        var box = $('#tabs');
         box.textContent = '';
 
-        var defs = state.tab === 'messages'
-          ? [['all', 'All'], ['unread', 'Unread']]
-          : [['pending', 'Pending'], ['published', 'Published'], ['all', 'All']];
+        TABS.forEach(function (t) {
+          box.append(h('button', {
+            class: 'tab', role: 'tab', 'data-tab': t.id, 'aria-selected': String(state.tab === t.id),
+            onclick: function () { switchTab(t.id); }
+          }, t.label, isUnlocked(t.id) ? null : h('span', { class: 'lockdot', title: 'Locked', text: '🔒' }),
+            h('span', { class: 'count' + (counts[t.id][1] ? ' soft' : ''), text: String(counts[t.id][0]) })));
+        });
+      }
 
-        var key = state.tab === 'messages' ? 'mFilter' : 'rFilter';
+      function switchTab(id) {
+        if (state.tab === id) return;
+        state.tab = id;
+        state.editing = null; state.renaming = null;
+        try { history.replaceState(null, '', '#' + id); } catch (e) { /* ignore */ }
+        renderAll(false, true);
+      }
+
+      function chip(label, key, current, onPick) {
+        var c = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(current === key) }, label, h('small'));
+        c.addEventListener('click', function () { onPick(key); });
+        c.dataset.key = key;
+        return c;
+      }
+
+      function renderToolbar() {
+        var box = $('#toolbarBox');
+        box.textContent = '';
+        toolbarRefs = {};
+
+        if (state.tab === 'resumes' || !isUnlocked(state.tab)) return;
+
+        var isM = state.tab === 'messages';
+
+        var search = h('input', { type: 'search', placeholder: isM ? 'Search messages...' : 'Search reviews...', 'aria-label': 'Search', maxlength: '80' });
+        search.value = isM ? state.mQuery : state.rQuery;
+        search.addEventListener('input', function () {
+          if (isM) state.mQuery = search.value.trim(); else state.rQuery = search.value.trim();
+          renderList(); renderBulk();
+        });
+        toolbarRefs.search = search;
+
+        var tools = h('div', { class: 'toolbar' }, h('div', { class: 'search' }, icon('search'), search));
+
+        if (!isM) {
+          var sort = h('select', { 'aria-label': 'Sort reviews' },
+            h('option', { value: 'new', text: 'Newest first' }),
+            h('option', { value: 'old', text: 'Oldest first' }),
+            h('option', { value: 'high', text: 'Highest rating' }),
+            h('option', { value: 'low', text: 'Lowest rating' }));
+          sort.value = state.rSort;
+          sort.addEventListener('change', function () { state.rSort = sort.value; renderList(); });
+          tools.append(sort);
+        }
+
+        var filters = h('div', { class: 'filters' });
+        var defs = isM
+          ? [['All', 'all'], ['Unread', 'unread']]
+          : [['All', 'all'], ['Published', 'published'], ['Not published', 'unpublished']];
+        var cur = isM ? state.mFilter : state.rFilter;
 
         defs.forEach(function (d) {
-          var c = h('button', { type: 'button', class: 'chip', text: d[1], 'aria-pressed': String(state[key] === d[0]) });
-          c.addEventListener('click', function () { state[key] = d[0]; state.editing = null; render(); });
-          box.append(c);
+          filters.append(chip(d[0], d[1], cur, function (k) {
+            if (isM) state.mFilter = k; else state.rFilter = k;
+            state.editing = null;
+            Array.prototype.forEach.call(filters.children, function (c) { c.setAttribute('aria-pressed', String(c.dataset.key === k)); });
+            renderList(); renderBulk();
+          }));
         });
+
+        toolbarRefs.filters = filters;
+        box.append(tools, filters);
+        updateChipCounts();
+      }
+
+      function updateChipCounts() {
+        if (!toolbarRefs.filters) return;
+        var c;
+
+        if (state.tab === 'messages') {
+          c = { all: state.messages.length, unread: state.messages.filter(function (m) { return !m.read; }).length };
+        } else {
+          var pub = state.reviews.filter(isPublished).length;
+          c = { all: state.reviews.length, published: pub, unpublished: state.reviews.length - pub };
+        }
+
+        Array.prototype.forEach.call(toolbarRefs.filters.children, function (b) {
+          b.querySelector('small').textContent = String(c[b.dataset.key] || 0);
+        });
+      }
+
+      function emptyBox(iconName, text) {
+        return h('div', { class: 'empty' }, icon(iconName), h('p', { text: text }));
       }
 
       function renderList() {
         var box = $('#list');
+
+        if (!isUnlocked(state.tab)) {
+          var cur = box.firstChild;
+          if (cur && cur.dataset && cur.dataset.lock === state.tab) return;  // keep a code the person is typing
+          box.textContent = '';
+          box.append(lockPanel(state.tab));
+          return;
+        }
+
         box.textContent = '';
 
-        var items;
+        if (!state.loadedS[state.tab]) {
+          for (var i = 0; i < 3; i++) box.append(h('div', { class: 'skel', 'aria-hidden': 'true' }));
+          return;
+        }
+
         if (state.tab === 'messages') {
-          items = state.messages.filter(function (m) { return state.mFilter === 'all' || !m.read; });
-          if (!items.length) {
-            box.append(h('p', { class: 'empty', text: state.mFilter === 'unread' ? 'No unread messages.' : 'No messages yet. New contact-form messages will appear here.' }));
+          var ms = visibleMessages();
+          if (!ms.length) {
+            box.append(emptyBox('inbox', state.mQuery ? 'No messages match your search.' : state.mFilter === 'unread' ? 'You are all caught up. No unread messages.' : 'No messages yet. New contact-form messages will appear here.'));
             return;
           }
-          items.forEach(function (m) { box.append(messageCard(m)); });
+          ms.forEach(function (m, i) { box.append(messageCard(m, i)); });
           return;
         }
 
-        items = state.reviews.filter(function (r) {
-          if (state.rFilter === 'pending') return !r.approved;
-          if (state.rFilter === 'published') return isPublished(r);
-          return true;
-        });
+        if (state.tab === 'reviews') {
+          box.append(ratingSummary());
 
-        if (!items.length) {
-          box.append(h('p', { class: 'empty', text: state.rFilter === 'pending' ? 'Nothing waiting for review.' : 'No reviews here.' }));
+          var rs = visibleReviews();
+          if (!rs.length) {
+            box.append(emptyBox('star', state.rQuery ? 'No reviews match your search.' : state.rFilter === 'published' ? 'No reviews are live on the site yet.' : state.rFilter === 'unpublished' ? 'Nothing waiting. Every review is live.' : 'No reviews yet.'));
+            return;
+          }
+          rs.forEach(function (r, i) { box.append(reviewCard(r, i)); });
           return;
         }
 
-        items.forEach(function (r) { box.append(reviewCard(r)); });
+        // resumes
+        if (state.resumesError) {
+          box.append(h('div', { class: 'card', style: 'padding:1.2rem 1.3rem;border-color:var(--warn)' },
+            h('h3', { text: 'Resumes are not available', style: 'font:600 1rem var(--font-display);margin-bottom:0.3rem' }),
+            h('p', { class: 'meta', text: state.resumesError })));
+          return;
+        }
+
+        box.append(uploadPanel());
+
+        var list = sortedResumes();
+        if (!list.length) {
+          box.append(emptyBox('file', 'No resumes uploaded yet. The Resume menu on your site keeps its built-in links until you add one.'));
+        } else {
+          list.forEach(function (r, i) { box.append(resumeCard(r, i, list.length)); });
+        }
+
+        box.append(h('p', { class: 'note', text: 'Files marked "On site" fill the Resume menu on your portfolio, in the order shown here. Hidden files stay saved but are not public.' }));
       }
 
-      function render() {
+      // full = rebuild the toolbar too (needed when the tab changes)
+      function renderAll(afterLoad, rebuildToolbar) {
+        if ($('#appView').hidden) return;
         renderStats();
+        renderTabs();
+        renderUnlockBar();
 
-        document.querySelectorAll('.tab').forEach(function (t) {
-          t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === state.tab));
-        });
+        if (rebuildToolbar || !toolbarRefs.filters && state.tab !== 'resumes') renderToolbar();
+        else updateChipCounts();
 
-        renderFilters();
-        renderList();
+        // do not rebuild the list under someone who is typing in a field of an open edit form
+        var a = document.activeElement;
+        var typing = afterLoad && a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type === 'text'));
+        if (!typing) renderList();
+
+        renderBulk();
       }
 
-      document.querySelectorAll('.tab').forEach(function (t) {
-        t.addEventListener('click', function () {
-          state.tab = t.getAttribute('data-tab');
-          state.editing = null;
-          render();
-        });
+      /* =========================================================
+         KEYBOARD + SCROLL
+      ========================================================= */
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (state.editing || state.renaming || state.pendingFile) {
+            if (state.uploading) return;
+            state.editing = null; state.renaming = null; state.pendingFile = null;
+            renderList();
+          }
+          return;
+        }
+
+        if ($('#appView').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+
+        var t = e.target;
+        var inField = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
+        if (inField || document.querySelector('.overlay')) return;
+
+        if (e.key === '/' && toolbarRefs.search) { e.preventDefault(); toolbarRefs.search.focus(); return; }
+        if (e.key === 'r' || e.key === 'R') { loadAll(true); return; }
+
+        TABS.forEach(function (tab) { if (e.key === tab.key) switchTab(tab.id); });
       });
 
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && state.editing) { state.editing = null; render(); }
+      var ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          $('#progress').style.transform = 'scaleX(' + p + ')';
+        });
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+
+      /* =========================================================
+         LEAVING THE PAGE = SIGNED OUT
+         Back button, "View site", any link, closing the tab or reloading all end the login.
+         pagehide covers normal navigation; pageshow covers the back/forward cache,
+         which could otherwise bring this page back with the old login still in memory.
+      ========================================================= */
+      window.addEventListener('pagehide', function () { revokeOnServer(); token = ''; });
+
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) logout('You were signed out when you left this page. Please log in again.');
       });
+
+      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+        window.addEventListener(ev, function () { lastActive = Date.now(); }, { passive: true });
+      });
+
+      // "View site" ends the login explicitly, so there is no timing gap
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (a && a.target !== '_blank' && a.protocol !== 'mailto:' && token) logout('You are logged out.');
+      }, true);
 
       /* =========================================================
          START
-         A tab that is still logged in (same browser session) continues where it was.
+         Always begins at the login screen.
       ========================================================= */
       (function start() {
-        var token = sessionStorage.getItem(TOKEN_KEY);
-        var exp = Number(sessionStorage.getItem(EXP_KEY));
+        var dark = true;
+        try { dark = (localStorage.getItem('theme') || 'dark') === 'dark'; } catch (e) { /* stay dark */ }
+        applyTheme(dark);
 
-        if (token && exp > Date.now()) {
-          armExpiry(exp);
-          showApp();
-          loadAll();
-        } else {
-          sessionStorage.removeItem(TOKEN_KEY);
-          sessionStorage.removeItem(EXP_KEY);
-          $('#pw').focus();
-        }
+        var hash = (location.hash || '').slice(1);
+        if (TABS.some(function (t) { return t.id === hash; })) state.tab = hash;
+
+        $('#pw').focus();
       })();
 
     })();

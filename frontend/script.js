@@ -773,7 +773,7 @@ loadReviews();
         { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + end + 'px at ' + x + 'px ' + y + 'px)'] },
         { duration: 700, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
       );
-    }).catch(function () {});
+    }).catch(function () { });
   }, true);
 
   /* ---------- 8 · quick search palette ---------- */
@@ -893,34 +893,34 @@ loadReviews();
   count.textContent = '+' + extra;
 
   function setOpen(open, instant) {
-clearTimeout(timer);
-if (instant) { wrap.style.transition = 'none'; inner.style.transition = 'none'; }
+    clearTimeout(timer);
+    if (instant) { wrap.style.transition = 'none'; inner.style.transition = 'none'; }
 
-wrap.classList.toggle('open', open);
-btn.setAttribute('aria-expanded', String(open));
-label.textContent = open ? 'Show fewer' : 'View all projects';
-count.hidden = open;
+    wrap.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? 'Show fewer' : 'View all projects';
+    count.hidden = open;
 
-if (open) {
-  if (instant) wrap.classList.add('done');
-  else timer = setTimeout(function () { wrap.classList.add('done'); }, 850);
-} else {
-  wrap.classList.remove('done');
-  // after the collapse, bring the button back into view if it ended up off screen
-  timer = setTimeout(function () {
-    var r = btn.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > window.innerHeight) btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, 850);
-}
+    if (open) {
+      if (instant) wrap.classList.add('done');
+      else timer = setTimeout(function () { wrap.classList.add('done'); }, 850);
+    } else {
+      wrap.classList.remove('done');
+      // after the collapse, bring the button back into view if it ended up off screen
+      timer = setTimeout(function () {
+        var r = btn.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 850);
+    }
 
-if (instant) { void wrap.offsetHeight; wrap.style.transition = ''; inner.style.transition = ''; }
+    if (instant) { void wrap.offsetHeight; wrap.style.transition = ''; inner.style.transition = ''; }
   }
 
   btn.addEventListener('click', function () { setOpen(!wrap.classList.contains('open'), false); });
 
   // other scripts (skill popovers) call this before scrolling to a card that may be hidden
   window.ProjectsMore = {
-reveal: function (card) { if (card && wrap.contains(card) && !wrap.classList.contains('open')) setOpen(true, true); }
+    reveal: function (card) { if (card && wrap.contains(card) && !wrap.classList.contains('open')) setOpen(true, true); }
   };
 })();
 
@@ -1004,4 +1004,33 @@ reveal: function (card) { if (card && wrap.contains(card) && !wrap.classList.con
     });
     box.appendChild(b);
   });
+})();
+
+/* =========================================================
+   DYNAMIC RESUME MENU
+   Fills the hero "Resume" dropdown from the files managed in the admin page.
+   If the API is slow, empty or offline, the static links already written in
+   index.html stay exactly as they are.
+   ========================================================= */
+(function dynamicResumeMenu() {
+  var menu = document.getElementById('resumeMenu');
+  if (!menu || !window.fetch) return;
+
+  fetch(API_BASE + '/api/resumes', { cache: 'no-store', referrerPolicy: 'no-referrer' })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (data) {
+      if (!data || !Array.isArray(data.resumes) || !data.resumes.length) return; // keep static links
+
+      menu.textContent = '';
+      data.resumes.forEach(function (r) {
+        if (!r || typeof r._id !== 'string' || !/^[a-f0-9]{24}$/i.test(r._id)) return;
+        var a = document.createElement('a');
+        a.href = API_BASE + '/api/resumes/' + r._id + '/file';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = r.label || r.filename || 'Resume';
+        menu.appendChild(a);
+      });
+    })
+    .catch(function () { /* offline: static links remain */ });
 })();
