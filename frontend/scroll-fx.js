@@ -1,6 +1,6 @@
 /* =========================================================
    SCROLL EFFECTS
-   1 reveal   2 stagger   3 underline draw (CSS)   4 progress bar   5 active nav link
+   1 reveal   2 stagger   3 underline draw (CSS)   4 active nav link
 
    Load this script LAST (after terminal.js), because it animates the
    terminal window that terminal.js builds.
@@ -94,18 +94,10 @@
   }
 
   /* =========================================================
-     4 + 5 · SCROLL PROGRESS BAR  and  ACTIVE NAV LINK
-     (both are plain indicators, so they stay on even when the
-     visitor prefers reduced motion)
+     4 · ACTIVE NAV LINK
+     (a plain indicator, so it stays on even when the visitor
+     prefers reduced motion)
   ========================================================= */
-  const nav = document.querySelector('nav');
-  let bar = null;
-  if (nav) {
-    bar = document.createElement('div');
-    bar.className = 'sfx-progress';
-    bar.setAttribute('aria-hidden', 'true');
-    nav.appendChild(bar);
-  }
 
   // Which nav link belongs to which section. The terminal has no nav link,
   // so while you are in it, "About" stays highlighted.
@@ -125,13 +117,6 @@
   const links = [...document.querySelectorAll('.nav-links a[href^="#"]')];
 
   function update() {
-    // progress bar
-    if (bar) {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      bar.style.transform = 'scaleX(' + p + ')';
-    }
-
     // active link: the last section whose top has passed 35% of the screen height
     let current = null;
     const line = window.innerHeight * 0.35;

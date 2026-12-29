@@ -200,6 +200,38 @@ function verifyPassword(password, stored) {
     }
 }
 
+// scrypt on a worker thread: the server keeps answering other requests while it runs
+const scryptAsync = (password, salt, length) => new Promise((resolve, reject) => {
+    crypto.scrypt(password, salt, length, (err, key) => err ? reject(err) : resolve(key));
+});
+
+async function verifyPasswordAsync(password, stored) {
+    try {
+        const parts = String(stored || "").split(":");
+        if (parts.length !== 3 || parts[0] !== "scrypt") return false;
+
+        const salt = Buffer.from(parts[1], "hex");
+        const expected = Buffer.from(parts[2], "hex");
+        if (!salt.length || !expected.length) return false;
+
+        const actual = await scryptAsync(String(password), salt, expected.length);
+        return crypto.timingSafeEqual(actual, expected);
+    } catch (err) {
+        return false;
+    }
+}
+
+// Work the visitor should not wait for (login alert e-mail, clean-up writes).
+// With "npm i @vercel/functions" Vercel keeps the function alive until it finishes.
+let waitUntilFn = null;
+try { waitUntilFn = require("@vercel/functions").waitUntil; } catch (err) { /* optional */ }
+
+function background(promise) {
+    const safe = Promise.resolve(promise).catch(err => console.error("BACKGROUND TASK ERROR:", err));
+    if (waitUntilFn) { try { waitUntilFn(safe); } catch (err) { /* ignore */ } }
+    return safe;
+}
+
 const tokenSignature = payload =>
     crypto.createHmac("sha256", TOKEN_SECRET).update(payload).digest("base64url");
 
@@ -271,38 +303,64 @@ function tokenData(token) {
     }
 }
 
-async function isRevoked(token) {
-    const data = tokenData(token);
-    if (!data || typeof data.n !== "string") return true;
-    return !!(await RevokedToken.exists({ n: data.n }));
-}
-
-// signature + expiry + "has this login been signed out?"  (fails closed on any error)
-async function tokenIsGood(token) {
-    if (!verifyToken(token)) return false;
-    try {
-        await connectDB();
-        return !(await isRevoked(token));
-    } catch (err) {
-        console.error("TOKEN CHECK ERROR:", err);
-        return false;
-    }
-}
-
 const bearer = req => {
     const header = req.headers.authorization || "";
     return header.startsWith("Bearer ") ? header.slice(7) : "";
 };
 
-async function requireAdmin(req, res, next) {
+const SECTION_PATH = /^\/(messages|reviews|resumes)(\/|$)/;
+
+const lockedReply = () => ({ status: 403, body: { success: false, code: "locked", message: "Verification required" } });
+
+// Login token + (for a section) its unlock token, checked with ONE database query.
+// Signatures and expiry are checked first, without touching the database.
+async function authorize(req, section) {
 
     if (!adminEnabled()) {
-        return res.status(503).json({ success: false, message: "Admin is not configured" });
+        return { status: 503, body: { success: false, message: "Admin is not configured" } };
     }
 
-    if (!(await tokenIsGood(bearer(req)))) {
-        return res.status(401).json({ success: false, message: "Unauthorized" });
+    const token = bearer(req);
+
+    if (!verifyToken(token)) {
+        return { status: 401, body: { success: false, message: "Unauthorized" } };
     }
+
+    const loginN = tokenData(token).n;
+    let unlock = null;
+
+    if (section) {
+        unlock = readUnlockToken(String(req.headers["x-unlock"] || ""), section, loginN);
+        if (!unlock) return lockedReply();
+    }
+
+    try {
+        await connectDB();
+
+        const ids = unlock ? [loginN, unlock.n] : [loginN];
+        const hit = await RevokedToken.find({ n: { $in: ids } }).select("n").lean();
+
+        if (hit.some(d => d.n === loginN)) {
+            return { status: 401, body: { success: false, message: "Unauthorized" } };
+        }
+
+        if (unlock && hit.some(d => d.n === unlock.n)) return lockedReply();
+
+    } catch (err) {
+        // a database hiccup must not look like "wrong login" (that would sign the admin out)
+        console.error("AUTH CHECK ERROR:", err);
+        return { status: 503, body: { success: false, message: "Server is busy. Please try again." } };
+    }
+
+    return { ok: true };
+}
+
+async function requireAdmin(req, res, next) {
+
+    const m = SECTION_PATH.exec(req.path);
+    const result = await authorize(req, m ? m[1] : null);
+
+    if (!result.ok) return res.status(result.status).json(result.body);
 
     next();
 }
@@ -401,30 +459,6 @@ function readUnlockToken(token, section, loginN) {
     }
 }
 
-async function sectionTokenGood(token, section, loginN) {
-    const data = readUnlockToken(token, section, loginN);
-    if (!data) return false;
-
-    try {
-        await connectDB();
-        return !(await RevokedToken.exists({ n: data.n }));
-    } catch (err) {
-        console.error("SECTION CHECK ERROR:", err);
-        return false;
-    }
-}
-
-const requireSection = section => async (req, res, next) => {
-
-    const loginData = tokenData(bearer(req));
-
-    if (!(await sectionTokenGood(String(req.headers["x-unlock"] || ""), section, loginData && loginData.n))) {
-        return res.status(403).json({ success: false, code: "locked", message: "Verification required" });
-    }
-
-    next();
-};
-
 // ---------- who is asking (shown in the e-mails) ----------
 
 function describeDevice(ua) {
@@ -498,7 +532,13 @@ function getMailer() {
         return null;
     }
 
-    mailer = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+    mailer = nodemailer.createTransport({
+        service: "gmail",
+        auth: { user, pass },
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000
+    });
     return mailer;
 }
 
@@ -641,20 +681,10 @@ app.use(async (req, res, next) => {
 
     if (req.method === "POST" && req.path === "/api/admin/resumes") {
 
-        // only a logged-in admin may make the server read a large body
-        if (!adminEnabled()) {
-            return res.status(503).json({ success: false, message: "Admin is not configured" });
-        }
+        // only a logged-in admin with the Resumes section unlocked may make the server read a large body
+        const result = await authorize(req, "resumes");
 
-        if (!(await tokenIsGood(bearer(req)))) {
-            return res.status(401).json({ success: false, message: "Unauthorized" });
-        }
-
-        const loginData = tokenData(bearer(req));
-
-        if (!(await sectionTokenGood(String(req.headers["x-unlock"] || ""), "resumes", loginData && loginData.n))) {
-            return res.status(403).json({ success: false, code: "locked", message: "Verification required" });
-        }
+        if (!result.ok) return res.status(result.status).json(result.body);
 
         return jsonLarge(req, res, next);
     }
@@ -883,6 +913,7 @@ app.get("/api/reviews", async (req, res) => {
             .select("name country service review rating verifiedClient createdAt")
             .sort({ createdAt: -1 });
 
+        res.set("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=300");
         res.status(200).json(reviews);
 
     } catch (err) {
@@ -979,6 +1010,14 @@ function sendResume(res, doc, disposition) {
     res.end(doc.data);
 }
 
+// The admin page and the portfolio call this first, so the server and database
+// connection are already awake by the time a visitor needs them.
+app.get("/api/warm", async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    try { await connectDB(); } catch (err) { /* the real request will report it */ }
+    res.status(204).end();
+});
+
 app.get("/api/resumes", async (req, res) => {
 
     try {
@@ -989,7 +1028,9 @@ app.get("/api/resumes", async (req, res) => {
             .select("label filename size updatedAt")
             .lean();
 
-        res.set("Cache-Control", "public, max-age=60");
+        // the CDN keeps a copy for 30 s and may show an older one for a while while it refreshes,
+        // so visitors get the list instantly instead of waiting for a cold server
+        res.set("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=600");
         res.json({ success: true, resumes });
 
     } catch (err) {
@@ -1012,7 +1053,7 @@ app.get("/api/resumes/:id/file", async (req, res) => {
 
         if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
-        res.set("Cache-Control", "public, max-age=60");
+        res.set("Cache-Control", "public, max-age=60, s-maxage=60");
         sendResume(res, doc, "inline");
 
     } catch (err) {
@@ -1036,12 +1077,17 @@ app.post("/api/admin/login", async (req, res) => {
     }
 
     try {
+        const password = req.body && req.body.password;
+        const shapeOk = typeof password === "string" && password.length > 0 && password.length <= 200;
+        const ipKey = "ip:" + sha256(req.ip);
+
+        // the database connection, the lock check and the (deliberately slow) password hash
+        // all run at the same time instead of one after the other
+        const hashing = shapeOk ? verifyPasswordAsync(password, ADMIN_HASH) : Promise.resolve(false);
 
         await connectDB();
 
-        const ipKey = "ip:" + sha256(req.ip);
-
-        const remaining = await lockRemaining([ipKey, "global"]);
+        const [remaining, correct] = await Promise.all([lockRemaining([ipKey, "global"]), hashing]);
 
         if (remaining > 0) {
             res.set("Retry-After", String(Math.ceil(remaining / 1000)));
@@ -1051,25 +1097,19 @@ app.post("/api/admin/login", async (req, res) => {
             });
         }
 
-        const password = req.body && req.body.password;
-
-        const correct =
-            typeof password === "string" &&
-            password.length > 0 &&
-            password.length <= 200 &&
-            verifyPassword(password, ADMIN_HASH);
-
         if (!correct) {
-            await recordFailure(ipKey, MAX_FAILS_PER_IP);
-            await recordFailure("global", MAX_FAILS_GLOBAL);
-            await sleep(500); // slows guessing down even before the lock starts
+            await Promise.all([
+                recordFailure(ipKey, MAX_FAILS_PER_IP),
+                recordFailure("global", MAX_FAILS_GLOBAL),
+                sleep(500) // slows guessing down even before the lock starts
+            ]);
 
             return res.status(401).json({ success: false, message: "Wrong password" });
         }
 
-        await clearFailures(ipKey);
-
-        try { await sendLoginAlert(whoIsAsking(req)); } catch (err) { console.error("LOGIN ALERT ERROR:", err); }
+        // the visitor does not wait for these two
+        background(clearFailures(ipKey));
+        background(sendLoginAlert(whoIsAsking(req)));
 
         res.json({
             success: true,
@@ -1158,18 +1198,18 @@ app.post("/api/admin/otp/request", async (req, res) => {
 
         await connectDB();
 
-        const existing = await Otp.findOne({ n: loginN, section }).lean();
+        // the three look-ups are independent, so they run together
+        const [existing, mine, everyone] = await Promise.all([
+            Otp.findOne({ n: loginN, section }).lean(),
+            OtpLog.countDocuments({ n: loginN }),
+            OtpLog.countDocuments({})
+        ]);
 
         if (existing && Date.now() - new Date(existing.sentAt).getTime() < OTP_COOLDOWN_MS) {
             const wait = Math.ceil((OTP_COOLDOWN_MS - (Date.now() - new Date(existing.sentAt).getTime())) / 1000);
             res.set("Retry-After", String(wait));
             return res.status(429).json({ success: false, message: "Please wait " + wait + " seconds before asking for another code." });
         }
-
-        const [mine, everyone] = await Promise.all([
-            OtpLog.countDocuments({ n: loginN }),
-            OtpLog.countDocuments({})
-        ]);
 
         if (mine >= OTP_MAX_PER_LOGIN_HOUR || everyone >= OTP_MAX_GLOBAL_HOUR) {
             return res.status(429).json({ success: false, message: "Too many codes requested. Try again later." });
@@ -1178,13 +1218,14 @@ app.post("/api/admin/otp/request", async (req, res) => {
         const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
         const codeHash = sha256(code + ":" + loginN + ":" + section + ":" + TOKEN_SECRET);
 
-        await Otp.findOneAndUpdate(
-            { n: loginN, section },
-            { $set: { codeHash, attempts: 0, sentAt: new Date(), expiresAt: new Date(Date.now() + OTP_TTL_MS) } },
-            { upsert: true }
-        );
-
-        await OtpLog.create({ n: loginN });
+        await Promise.all([
+            Otp.findOneAndUpdate(
+                { n: loginN, section },
+                { $set: { codeHash, attempts: 0, sentAt: new Date(), expiresAt: new Date(Date.now() + OTP_TTL_MS) } },
+                { upsert: true }
+            ),
+            OtpLog.create({ n: loginN })
+        ]);
 
         try {
             await sendOtpMail({ code, section, intentText, label, who: whoIsAsking(req) });
@@ -1292,10 +1333,7 @@ app.post("/api/admin/otp/lock", async (req, res) => {
 
 });
 
-// every route of a section needs that section's unlock token
-app.use("/api/admin/messages", requireSection("messages"));
-app.use("/api/admin/reviews", requireSection("reviews"));
-app.use("/api/admin/resumes", requireSection("resumes"));
+// (each section's unlock token is checked inside requireAdmin, together with the login, in one query)
 
 
 // ===============================

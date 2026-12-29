@@ -149,8 +149,8 @@ nav {
 
 html[data-scrolled] nav {
   background: var(--nav-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-bottom-color: var(--border-color);
   box-shadow: var(--shadow-sm);
   padding-top: 0.65rem;
@@ -2411,21 +2411,28 @@ footer {
   width: 34px;
   height: 34px;
   margin: -17px 0 0 -17px;
-  border: 1.5px solid var(--accent);
-  border-radius: 50%;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s, width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease), background-color 0.3s;
+  transition: opacity 0.3s;
+  will-change: transform;
+}
+
+/* the ring itself scales (compositor only); width / height / margin are never animated */
+.cur-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  transition: transform 0.4s cubic-bezier(0.34, 1.45, 0.64, 1), background-color 0.3s;
 }
 
 .cur-ring.on {
   opacity: 0.55;
 }
 
-.cur-ring.big {
-  width: 58px;
-  height: 58px;
-  margin: -29px 0 0 -29px;
+.cur-ring.big::before {
+  transform: scale(1.7);
   background: var(--accent-soft);
 }
 
@@ -3111,4 +3118,166 @@ footer {
 }
 .freelance-points { 
   padding: 0.25rem 0 0; 
+}
+
+
+/* =========================================================
+   SMOOTHNESS
+   - the hero light is two small layers moved with transform (script.js adds .hero-fast),
+     so the browser never has to repaint the big gradients on a mouse move
+   - tilting cards ease in script.js, so the CSS transform transition steps aside while hovered
+   - resume menu placeholder
+   ========================================================= */
+.hero.hero-fast::before {
+  /* the two soft orbs only; the cursor light is .hero-spot now */
+  background:
+    radial-gradient(48% 56% at 88% 8%, var(--orb-a), transparent 70%),
+    radial-gradient(42% 50% at 6% 92%, var(--orb-b), transparent 70%);
+  will-change: transform;
+}
+
+.hero.hero-fast::after {
+  display: none;
+}
+
+.hero-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 1280px;
+  pointer-events: none;
+  background: radial-gradient(circle closest-side, var(--hero-glow), transparent 62%);
+  will-change: transform;
+  contain: strict;
+}
+
+.hero-dots {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 840px;
+  height: 840px;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.6px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle closest-side, #000 0%, transparent 70%);
+  will-change: transform;
+  contain: strict;
+}
+
+.tilt-element.is-tilting {
+  transition: border-color 0.3s, box-shadow 0.4s var(--ease) !important;
+  will-change: transform;
+}
+
+.resume-note {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+button.resume-retry {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+  color: var(--text-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#resumeMenu[aria-busy="true"] .resume-note::after {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.5em;
+  vertical-align: -0.05em;
+  border: 2px solid var(--border-color);
+  border-top-color: var(--text-secondary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+
+/* =========================================================
+   FLIGHT: how things move
+   ========================================================= */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);   /* a small, friendly overshoot */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);     /* fast start, long soft landing */
+}
+
+/* links to #sections glide instead of jumping (still instant for people who ask their system for less motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* taps respond at once, with no grey flash and no double-tap-zoom delay */
+a,
+button,
+[role="button"],
+input,
+select,
+textarea,
+label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* nav: one pill glides between links (script.js, "FLIGHT") */
+.desktop-nav {
+  position: relative;
+}
+
+.nav-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width;
+  transition:
+    transform 0.55s var(--ease-spring),
+    width 0.55s var(--ease-spring),
+    height 0.3s var(--ease-out-expo),
+    opacity 0.25s;
+}
+
+.nav-pill.on {
+  opacity: 1;
+}
+
+.desktop-nav.has-pill a {
+  position: relative;
+  z-index: 1;
+}
+
+.desktop-nav.has-pill a::after {
+  display: none;
+}
+
+.desktop-nav.has-pill a:hover,
+.desktop-nav.has-pill a:focus-visible {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill,
+  .cur-ring::before {
+    transition: none;
+  }
 }

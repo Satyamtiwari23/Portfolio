@@ -18,6 +18,7 @@
     content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://portfolio-beryl-delta-52.vercel.app; base-uri 'none'; form-action 'none'">
 
   <link rel="icon" type="image/png" href="images/Logo.png">
+  <link rel="preconnect" href="https://portfolio-beryl-delta-52.vercel.app">
 
   <style>
     :root {
@@ -251,7 +252,8 @@
     }
 
     .btn:active {
-      transform: translateY(0);
+      transform: translateY(0) scale(0.97);
+      transition-duration: 0.08s;
     }
 
     .btn:disabled {
@@ -466,12 +468,26 @@
 
     /* ---------- tabs ---------- */
     .tabs {
+      position: relative;
       display: flex;
       gap: 0.3rem;
       margin-bottom: 1rem;
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
       scrollbar-width: none;
+    }
+
+    .tab-ink {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0;
+      border-radius: 2px;
+      background: var(--accent);
+      pointer-events: none;
+      will-change: transform, width;
+      transition: transform 0.5s cubic-bezier(0.34, 1.35, 0.64, 1), width 0.5s cubic-bezier(0.34, 1.35, 0.64, 1);
     }
 
     .tabs::-webkit-scrollbar {
@@ -500,7 +516,6 @@
 
     .tab[aria-selected="true"] {
       color: var(--text);
-      border-bottom-color: var(--accent);
     }
 
     .count {
@@ -662,9 +677,28 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s var(--ease), opacity 0.2s;
+    }
+
+    /* items slide in only when a list is first shown or re-filtered, never on a small update */
+    .item.enter {
       animation: rise 0.4s var(--ease) backwards;
       animation-delay: calc(var(--i, 0) * 35ms);
-      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s var(--ease);
+    }
+
+    /* a deleted item fades, slides away and the gap closes smoothly (height is set by script first) */
+    .item.leave {
+      opacity: 0;
+      transform: translateX(14px) scale(0.985);
+      height: 0 !important;
+      margin-top: 0;
+      margin-bottom: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-width: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.28s var(--ease), height 0.3s var(--ease) 0.05s, margin 0.3s var(--ease) 0.05s, padding 0.3s var(--ease) 0.05s, border-width 0.3s ease 0.05s;
     }
 
     .item:hover {
@@ -1495,6 +1529,7 @@
       var state = {
         messages: [], reviews: [], resumes: [], resumesError: '',
         tab: 'messages',
+        anim: true,          // true = list items slide in on the next render
         loadedS: {},         // which sections have their data loaded
         unlock: {},          // section -> { token, exp }  (memory only)
         maskedEmail: '',
@@ -1684,6 +1719,7 @@
       function setLoginError(text) { $('#loginError').textContent = text || ''; }
 
       function showApp() {
+        if (typeof tabRefs !== 'undefined' && tabRefs) tabRefs.placed = false;
         $('#loginView').hidden = true;
         $('#appView').hidden = false;
         $('#topActions').hidden = false;
@@ -1884,7 +1920,8 @@
       function otpForm(sec, intent, label, onDone, onCancel) {
         var status = h('p', { class: 'otp-status', 'aria-live': 'polite' });
         var errEl = h('p', { class: 'error', role: 'alert' });
-        var sendBtn = h('button', { type: 'button', class: 'btn good' }, icon('mail'), 'Email me a code');
+        var sendLabel = h('span', { text: 'Email me a code' });
+        var sendBtn = h('button', { type: 'button', class: 'btn good' }, icon('mail'), sendLabel);
         var codeInput = h('input', { type: 'text', class: 'otp-input', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', placeholder: '······', 'aria-label': '6-digit code' });
         var verifyBtn = h('button', { type: 'button', class: 'btn' }, 'Verify and unlock');
         var resendBtn = h('button', { type: 'button', class: 'btn ghost small', text: 'Resend code' });
@@ -1917,6 +1954,8 @@
           errEl.textContent = '';
           sendBtn.disabled = true;
           resendBtn.disabled = true;
+          sendLabel.textContent = 'Sending...';
+          status.textContent = 'Sending the e-mail. This can take a few seconds.';
 
           api('/api/admin/otp/request', { method: 'POST', body: { section: sec, intent: intent, label: label } })
             .then(function (d) {
@@ -1929,8 +1968,8 @@
               codeInput.value = '';
               codeInput.focus();
             })
-            .catch(function (err) { if (!isQuiet(err)) errEl.textContent = err.message; })
-            .then(function () { sendBtn.disabled = false; paint(); });
+            .catch(function (err) { if (!isQuiet(err)) { errEl.textContent = err.message; status.textContent = ''; } })
+            .then(function () { sendBtn.disabled = false; sendLabel.textContent = 'Email me a code'; paint(); });
         }
 
         function verify() {
@@ -1939,13 +1978,14 @@
 
           errEl.textContent = '';
           verifyBtn.disabled = true;
+          verifyBtn.textContent = 'Checking...';
 
           api('/api/admin/otp/verify', { method: 'POST', body: { section: sec, code: code } })
             .then(function (d) { setUnlock(sec, d.unlockToken, d.expiresInMs); onDone(); })
             .catch(function (err) {
               if (!isQuiet(err)) { errEl.textContent = err.message; codeInput.select(); }
             })
-            .then(function () { verifyBtn.disabled = false; });
+            .then(function () { verifyBtn.disabled = false; verifyBtn.textContent = 'Verify and unlock'; });
         }
 
         sendBtn.addEventListener('click', sendCode);
@@ -1965,7 +2005,7 @@
         return h('div', { class: 'card lockpanel', 'data-lock': sec },
           h('div', { class: 'lock-ic' }, icon('lock')),
           h('h2', { text: name + ' is locked' }),
-          h('p', { class: 'meta', text: 'For safety, ' + name.toLowerCase() + ' open only with a one-time code. It is e-mailed to you together with the device and approximate location that asked for it.' }),
+          h('p', { class: 'meta', text: 'For safety, ' + name.toLowerCase() + ' open only with a one-time code.' }),
           form);
       }
 
@@ -2048,6 +2088,7 @@
             else if (sec === 'reviews') state.reviews = d.reviews || [];
             else { state.resumes = d.resumes || []; state.resumesError = ''; }
 
+            if (!state.loadedS[sec]) state.anim = true;
             state.loadedS[sec] = true;
             state.lastSync = new Date().toISOString();
             pruneSelection();
@@ -2164,9 +2205,75 @@
       /* =========================================================
          MESSAGES
       ========================================================= */
+      /* =========================================================
+         INSTANT FEEL
+         The screen changes the moment you click; the server is told in the background.
+         If the server says no, the change is undone and an error shows.
+         (If the section is locked, nothing is shown early: the code dialog comes first.)
+      ========================================================= */
+      function optimistic(sec, apply, revert, request) {
+        if (!isUnlocked(sec)) {
+          return request().then(function (r) { apply(); renderAll(); return r; });
+        }
+
+        apply();
+        renderAll();
+
+        return request().catch(function (err) { revert(); renderAll(); throw err; });
+      }
+
+      // fade an item out at once, then really delete it; it comes back if the server refuses
+      function removeOptimistic(btn, sec, list, id, selStore, request, doneText) {
+        if (!isUnlocked(sec)) {
+          return request().then(function () {
+            state[list] = state[list].filter(function (x) { return x._id !== id; });
+            if (selStore) delete selStore[id];
+            renderAll();
+            toast(doneText);
+          });
+        }
+
+        var el = btn && btn.closest ? btn.closest('.item') : null;
+        var idx = state[list].findIndex(function (x) { return x._id === id; });
+        var item = state[list][idx];
+
+        if (el) {
+          el.style.height = el.offsetHeight + 'px';   // a real starting height, so it can animate down to 0
+          el.style.overflow = 'hidden';
+          void el.offsetHeight;
+          el.classList.add('leave');
+        }
+
+        var req = request();
+        var gone = new Promise(function (resolve) { setTimeout(resolve, el ? 340 : 0); });
+
+        return gone.then(function () {
+          state[list] = state[list].filter(function (x) { return x._id !== id; });
+          if (selStore) delete selStore[id];
+          renderAll();
+
+          return req.then(
+            function () { toast(doneText); },
+            function (err) {
+              if (item) {
+                var cur = state[list].slice();
+                cur.splice(Math.min(idx, cur.length), 0, item);
+                state[list] = cur;
+                renderAll();
+              }
+              if (!isQuiet(err)) toast(err.message || 'Could not delete', 'error');
+            }
+          );
+        });
+      }
+
       function setRead(m, read) {
-        return api('/api/admin/messages/' + m._id, { method: 'PATCH', body: { read: read }, intent: 'read', label: m.name })
-          .then(function () { m.read = read; renderAll(); });
+        var before = m.read;
+
+        return optimistic('messages',
+          function () { m.read = read; },
+          function () { m.read = before; },
+          function () { return api('/api/admin/messages/' + m._id, { method: 'PATCH', body: { read: read }, intent: 'read', label: m.name }); });
       }
 
       function visibleMessages() {
@@ -2191,7 +2298,7 @@
 
         var body = h('p', { class: 'body' + (long && !open ? ' clamp' : ''), text: m.message });
 
-        return h('article', { class: 'item' + (m.read ? '' : ' unread') + (state.selM[m._id] ? ' selected' : ''), style: '--i:' + Math.min(i, 12) },
+        return h('article', { class: 'item' + (state.anim ? ' enter' : '') + (m.read ? '' : ' unread') + (state.selM[m._id] ? ' selected' : ''), style: '--i:' + Math.min(i, 12) },
           h('div', { class: 'item-main' },
             pick(state.selM, m._id, 'Select message from ' + m.name),
             avatar(m.name),
@@ -2215,12 +2322,9 @@
                   confirmBox('Delete this message?', 'The message from ' + m.name + ' will be removed for good.').then(function (yes) {
                     if (!yes) return;
                     run(b, function () {
-                      return api('/api/admin/messages/' + m._id, { method: 'DELETE', intent: 'delete', label: m.name }).then(function () {
-                        state.messages = state.messages.filter(function (x) { return x._id !== m._id; });
-                        delete state.selM[m._id];
-                        renderAll();
-                        toast('Message deleted');
-                      });
+                      return removeOptimistic(b, 'messages', 'messages', m._id, state.selM,
+                        function () { return api('/api/admin/messages/' + m._id, { method: 'DELETE', intent: 'delete', label: m.name }); },
+                        'Message deleted');
                     });
                   });
                 }, 'trash')
@@ -2249,8 +2353,24 @@
       var isPublished = function (r) { return !!(r.approved && r.verifiedClient); };
 
       function patchReview(r, body, doneText, intent) {
-        return api('/api/admin/reviews/' + r._id, { method: 'PATCH', body: body, intent: intent, label: r.name }).then(function (data) {
-          Object.assign(r, data.review);
+        var send = function () {
+          return api('/api/admin/reviews/' + r._id, { method: 'PATCH', body: body, intent: intent, label: r.name })
+            .then(function (data) { Object.assign(r, data.review); });
+        };
+
+        var simple = Object.keys(body).every(function (k) { return k === 'approved' || k === 'verifiedClient'; });
+
+        if (simple) {
+          var before = { approved: r.approved, verifiedClient: r.verifiedClient };
+
+          return optimistic('reviews',
+            function () { Object.assign(r, body); },
+            function () { Object.assign(r, before); },
+            send
+          ).then(function () { renderAll(); if (doneText) toast(doneText); });
+        }
+
+        return send().then(function () {
           state.editing = null;
           renderAll();
           if (doneText) toast(doneText);
@@ -2296,7 +2416,7 @@
             run(b, function () { return patchReview(r, { approved: true, verifiedClient: true }, 'Published on the site', 'publish'); });
           });
 
-        return h('article', { class: 'item' + (state.selR[r._id] ? ' selected' : ''), style: '--i:' + Math.min(i, 12) },
+        return h('article', { class: 'item' + (state.anim ? ' enter' : '') + (state.selR[r._id] ? ' selected' : ''), style: '--i:' + Math.min(i, 12) },
           h('div', { class: 'item-main' },
             pick(state.selR, r._id, 'Select review from ' + r.name),
             avatar(r.name),
@@ -2328,12 +2448,9 @@
                   confirmBox('Delete this review?', 'The review by ' + r.name + (published ? ' is live on your site and will disappear from it.' : ' will be removed for good.')).then(function (yes) {
                     if (!yes) return;
                     run(b, function () {
-                      return api('/api/admin/reviews/' + r._id, { method: 'DELETE', intent: 'delete', label: r.name }).then(function () {
-                        state.reviews = state.reviews.filter(function (x) { return x._id !== r._id; });
-                        delete state.selR[r._id];
-                        renderAll();
-                        toast('Review deleted');
-                      });
+                      return removeOptimistic(b, 'reviews', 'reviews', r._id, state.selR,
+                        function () { return api('/api/admin/reviews/' + r._id, { method: 'DELETE', intent: 'delete', label: r.name }); },
+                        'Review deleted');
                     });
                   });
                 }, 'trash')
@@ -2420,11 +2537,15 @@
         );
 
         // let the bars grow after they are on the page
-        requestAnimationFrame(function () {
+        if (state.anim) {
           requestAnimationFrame(function () {
-            box.querySelectorAll('.dist-row b').forEach(function (b) { b.style.width = b.dataset.w; });
+            requestAnimationFrame(function () {
+              box.querySelectorAll('.dist-row b').forEach(function (b) { b.style.width = b.dataset.w; });
+            });
           });
-        });
+        } else {
+          box.querySelectorAll('.dist-row b').forEach(function (b) { b.style.transition = 'none'; b.style.width = b.dataset.w; });
+        }
 
         return box;
       }
@@ -2497,10 +2618,22 @@
         var vis = h('input', { type: 'checkbox', 'aria-label': 'Show "' + r.label + '" on the website' });
         vis.checked = !!r.visible;
         vis.addEventListener('change', function () {
-          vis.disabled = true;
-          patchResume(r, { visible: vis.checked }, vis.checked ? 'Now shown on the site' : 'Hidden from the site', 'visibility')
-            .catch(function (err) { vis.checked = !vis.checked; if (!isQuiet(err)) toast(err.message, 'error'); })
-            .then(function () { vis.disabled = false; });
+          var to = vis.checked, before = r.visible;
+
+          optimistic('resumes',
+            function () { r.visible = to; },
+            function () { r.visible = before; },
+            function () {
+              return api('/api/admin/resumes/' + r._id, { method: 'PATCH', body: { visible: to }, intent: 'visibility', label: r.label })
+                .then(function (d) { Object.assign(r, d.resume); });
+            }
+          ).then(function () {
+            renderAll();
+            toast(to ? 'Now shown on the site' : 'Hidden from the site');
+          }).catch(function (err) {
+            vis.checked = before;
+            if (!isQuiet(err)) toast(err.message, 'error');
+          });
         });
 
         var up = button('', 'ghost icon', function (b) { run(b, function () { return move(r, -1); }); }, 'up');
@@ -2512,7 +2645,7 @@
           ? h('a', { class: 'btn small ghost', href: API + '/api/resumes/' + r._id + '/file', target: '_blank', rel: 'noopener noreferrer' }, icon('external'), 'Open')
           : null;
 
-        return h('article', { class: 'item', style: '--i:' + Math.min(idx, 12) },
+        return h('article', { class: 'item' + (state.anim ? ' enter' : ''), style: '--i:' + Math.min(idx, 12) },
           h('div', { class: 'res' },
             h('div', { class: 'res-icon', 'aria-hidden': 'true', text: 'PDF' }),
             h('div', { class: 'res-info' },
@@ -2528,11 +2661,9 @@
                 confirmBox('Delete this resume?', '"' + r.label + '" (' + r.filename + ') will be removed' + (r.visible ? ' and disappear from the Resume menu on your site.' : '.')).then(function (yes) {
                   if (!yes) return;
                   run(b, function () {
-                    return api('/api/admin/resumes/' + r._id, { method: 'DELETE', intent: 'delete', label: r.label }).then(function () {
-                      state.resumes = state.resumes.filter(function (x) { return x._id !== r._id; });
-                      renderAll();
-                      toast('Resume deleted');
-                    });
+                    return removeOptimistic(b, 'resumes', 'resumes', r._id, null,
+                      function () { return api('/api/admin/resumes/' + r._id, { method: 'DELETE', intent: 'delete', label: r.label }); },
+                      'Resume deleted');
                   });
                 });
               }, 'trash')
@@ -2779,6 +2910,20 @@
         });
       }
 
+      var tabRefs = null;
+
+      function placeInk(instant) {
+        if (!tabRefs) return;
+        var sel = null;
+        TABS.forEach(function (t) { if (state.tab === t.id) sel = tabRefs[t.id].btn; });
+        if (!sel || !sel.offsetWidth) return;
+
+        if (instant) tabRefs.ink.style.transition = 'none';
+        tabRefs.ink.style.width = sel.offsetWidth + 'px';
+        tabRefs.ink.style.transform = 'translateX(' + sel.offsetLeft + 'px)';
+        if (instant) { void tabRefs.ink.offsetWidth; tabRefs.ink.style.transition = ''; }
+      }
+
       function renderTabs() {
         var unread = state.messages.filter(function (m) { return !m.read; }).length;
         var notLive = state.reviews.filter(function (r) { return !isPublished(r); }).length;
@@ -2790,20 +2935,41 @@
         };
 
         var box = $('#tabs');
-        box.textContent = '';
+
+        // build once; afterwards only update, so the underline can glide from tab to tab
+        if (!tabRefs) {
+          box.textContent = '';
+          tabRefs = {};
+
+          TABS.forEach(function (t) {
+            var lock = h('span', { class: 'lockdot', title: 'Locked', text: '🔒' });
+            var count = h('span', { class: 'count' });
+            var btn = h('button', { class: 'tab', role: 'tab', 'data-tab': t.id, onclick: function () { switchTab(t.id); } }, t.label, lock, count);
+            box.append(btn);
+            tabRefs[t.id] = { btn: btn, lock: lock, count: count };
+          });
+
+          tabRefs.ink = h('span', { class: 'tab-ink', 'aria-hidden': 'true' });
+          box.append(tabRefs.ink);
+          window.addEventListener('resize', function () { placeInk(true); });
+        }
 
         TABS.forEach(function (t) {
-          box.append(h('button', {
-            class: 'tab', role: 'tab', 'data-tab': t.id, 'aria-selected': String(state.tab === t.id),
-            onclick: function () { switchTab(t.id); }
-          }, t.label, isUnlocked(t.id) ? null : h('span', { class: 'lockdot', title: 'Locked', text: '🔒' }),
-            h('span', { class: 'count' + (counts[t.id][1] ? ' soft' : ''), text: String(counts[t.id][0]) })));
+          var r = tabRefs[t.id];
+          r.btn.setAttribute('aria-selected', String(state.tab === t.id));
+          r.lock.hidden = isUnlocked(t.id);
+          r.count.className = 'count' + (counts[t.id][1] ? ' soft' : '');
+          r.count.textContent = String(counts[t.id][0]);
         });
+
+        placeInk(!tabRefs.placed);
+        tabRefs.placed = true;
       }
 
       function switchTab(id) {
         if (state.tab === id) return;
         state.tab = id;
+        state.anim = true;
         state.editing = null; state.renaming = null;
         try { history.replaceState(null, '', '#' + id); } catch (e) { /* ignore */ }
         renderAll(false, true);
@@ -2842,7 +3008,7 @@
             h('option', { value: 'high', text: 'Highest rating' }),
             h('option', { value: 'low', text: 'Lowest rating' }));
           sort.value = state.rSort;
-          sort.addEventListener('change', function () { state.rSort = sort.value; renderList(); });
+          sort.addEventListener('change', function () { state.rSort = sort.value; state.anim = true; renderList(); });
           tools.append(sort);
         }
 
@@ -2856,6 +3022,7 @@
           filters.append(chip(d[0], d[1], cur, function (k) {
             if (isM) state.mFilter = k; else state.rFilter = k;
             state.editing = null;
+            state.anim = true;
             Array.prototype.forEach.call(filters.children, function (c) { c.setAttribute('aria-pressed', String(c.dataset.key === k)); });
             renderList(); renderBulk();
           }));
@@ -2887,6 +3054,11 @@
       }
 
       function renderList() {
+        renderListNow();
+        state.anim = false;   // later renders (a click, a search keystroke) never replay the slide-in
+      }
+
+      function renderListNow() {
         var box = $('#list');
 
         if (!isUnlocked(state.tab)) {
@@ -3026,6 +3198,16 @@
         if (a && a.target !== '_blank' && a.protocol !== 'mailto:' && token) logout('You are logged out.');
       }, true);
 
+      // A sleeping server needs a moment to start. Waking it now means the password check is fast.
+      var lastWarm = 0;
+      function warmUp() {
+        if (Date.now() - lastWarm < 60000) return;
+        lastWarm = Date.now();
+        try { fetch(API + '/api/warm', { mode: 'no-cors', cache: 'no-store', referrerPolicy: 'no-referrer' }).catch(function () { }); } catch (e) { /* offline */ }
+      }
+
+      $('#pw').addEventListener('focus', warmUp);
+
       /* =========================================================
          START
          Always begins at the login screen.
@@ -3039,6 +3221,7 @@
         if (TABS.some(function (t) { return t.id === hash; })) state.tab = hash;
 
         $('#pw').focus();
+        warmUp();
       })();
 
     })();
